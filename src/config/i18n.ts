@@ -6,6 +6,7 @@ export const ui = {
   zh: {
     'nav.writing': '文章',
     'nav.archive': '归档',
+    'nav.quotes': '语录',
     'nav.projects': '项目',
     'nav.about': '关于',
     'intro.github': 'GitHub',
@@ -31,10 +32,14 @@ export const ui = {
     'radar.dim.wealth': '财商',
     'radar.dim.study': '学业',
     'radar.dim.research': '科研',
+    'quotes.title': '语录',
+    'quotes.wordmark': 'QUOTES',
+    'quotes.hint': '滚动切换',
   },
   en: {
     'nav.writing': 'Writing',
     'nav.archive': 'Archive',
+    'nav.quotes': 'Quotes',
     'nav.projects': 'Projects',
     'nav.about': 'About',
     'intro.github': 'GitHub',
@@ -60,6 +65,9 @@ export const ui = {
     'radar.dim.wealth': 'Wealth',
     'radar.dim.study': 'Study',
     'radar.dim.research': 'Research',
+    'quotes.title': 'Quotes',
+    'quotes.wordmark': 'QUOTES',
+    'quotes.hint': 'Scroll to switch',
   },
 } as const;
 
