@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 772" width="1200" height="772" role="img">
+<title>白痴指数：成品价与原材料成本之间的缺口</title>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#141413" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#8c8982" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="6" height="6" fill="#f1efe9"/>
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#e0ddd4" stroke-width="2"/>
+  </pattern>
+  
+</defs>
+<rect x="0" y="0" width="1200" height="772" rx="0" fill="#faf9f5"/>
+<text x="48" y="52" font-family="Consolas,'JetBrains Mono',monospace" font-size="13" font-weight="400" fill="#8c8982" text-anchor="start" letter-spacing="1.8" opacity="1">FIG. 02   /   THE IDIOT INDEX</text>
+<text x="48" y="96" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="32" font-weight="700" fill="#141413" text-anchor="start" opacity="1">白痴指数：贵出来的部分，买的不是「东西本身」</text>
+<text x="48" y="130" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="16" font-weight="400" fill="#52504c" text-anchor="start" opacity="1">马斯克衡量「价格与本体之间缺口」的尺子：把成品价和原材料价分开，缺口就是工程改进的空间</text>
+<line x1="48" y1="154" x2="1152" y2="154" stroke="#dcd9d0" stroke-width="1"/>
+<rect x="48" y="176" width="1104" height="86" rx="4" fill="#141413"/>
+<text x="80" y="229" font-family="Georgia,'Times New Roman',serif" font-size="29" font-weight="700" fill="#faf9f5" text-anchor="start" font-style="italic" opacity="1">Idiot Index</text>
+<text x="258" y="229" font-family="Georgia,'Times New Roman',serif" font-size="26" font-weight="400" fill="#faf9f5" text-anchor="start" opacity="1">=</text>
+<text x="292" y="228" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="24" font-weight="600" fill="#faf9f5" text-anchor="start" opacity="1">成品成本 ÷ 原材料成本</text>
+<line x1="604" y1="194" x2="604" y2="244" stroke="#383734" stroke-width="1"/>
+<text x="630" y="214" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" font-weight="400" fill="#c6c3bb" text-anchor="start" opacity="1">比值越高，说明钱越花在「把原子摆成形状」的低效设计与制造上，</text>
+<text x="630" y="242" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="15" font-weight="500" fill="#faf9f5" text-anchor="start" opacity="1">而不是花在原子本身。指数离谱高时，先查流程与设计，别怪材料。</text>
+<rect x="48" y="292" width="1104" height="120" rx="4" fill="#ffffff" stroke="#e3e0d8" stroke-width="1"/>
+<text x="72" y="326" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#141413" text-anchor="start" opacity="1">动力电池包</text>
+<text x="72" y="350" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" fill="#8c8982" text-anchor="start" opacity="1">2012 Kevin Rose 访谈</text>
+<text x="72" y="374" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" fill="#52504c" text-anchor="start" opacity="1">钴镍铝碳 · 聚合物 · 钢壳</text>
+<text x="340" y="324" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="600" fill="#141413" text-anchor="start" opacity="1">原材料现货价 $80/kWh</text>
+<text x="936" y="324" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="600" fill="#52504c" text-anchor="end" opacity="1">历史成品价 $600/kWh</text>
+<rect x="316" y="336" width="620" height="40" rx="0" fill="url(#hatch)" stroke="#c6c3bb" stroke-width="1"/>
+<rect x="316" y="336" width="83" height="40" rx="0" fill="#141413"/>
+<text x="357.5" y="361" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="700" fill="#faf9f5" text-anchor="middle" opacity="1">$80</text>
+<text x="417" y="361" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" fill="#52504c" text-anchor="start" opacity="1">缺口：把材料组合成电芯的制造、工艺与供应链成本</text>
+<text x="1104" y="344" font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" fill="#c94626" text-anchor="end" opacity="1">7.5×</text>
+<text x="1104" y="372" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" fill="#52504c" text-anchor="end" opacity="1">成品价是材料价的 7.5 倍</text>
+<rect x="48" y="426" width="1104" height="120" rx="4" fill="#ffffff" stroke="#e3e0d8" stroke-width="1"/>
+<text x="72" y="460" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#141413" text-anchor="start" opacity="1">SpaceX 火箭</text>
+<text x="72" y="484" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" fill="#8c8982" text-anchor="start" opacity="1">魔杖数字（Magic Wand）</text>
+<text x="72" y="508" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" fill="#52504c" text-anchor="start" opacity="1">铝 · 钛 · 铜 · 碳纤维</text>
+<text x="340" y="458" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="600" fill="#141413" text-anchor="start" opacity="1">材料成本约 1%–2%（假设挥魔杖免费重排原子）</text>
+<text x="936" y="458" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="600" fill="#52504c" text-anchor="end" opacity="1">传统火箭售价 100%</text>
+<rect x="316" y="470" width="620" height="40" rx="0" fill="url(#hatch)" stroke="#c6c3bb" stroke-width="1"/>
+<rect x="316" y="470" width="12" height="40" rx="0" fill="#141413"/>
+<line x1="322.0" y1="459" x2="322.0" y2="471" stroke="#141413" stroke-width="1.2"/>
+<line x1="317" y1="470" x2="317" y2="510" stroke="#141413" stroke-width="3"/>
+<text x="346" y="495" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" fill="#52504c" text-anchor="start" opacity="1">98% 以上的差额：制造流程、采购层级与「一次性使用」的旧假设</text>
+<text x="1104" y="478" font-family="Georgia,'Times New Roman',serif" font-size="30" font-weight="700" fill="#c94626" text-anchor="end" opacity="1">50–100×</text>
+<text x="1104" y="506" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" fill="#52504c" text-anchor="end" opacity="1">汽车：材料约占 20–25%</text>
+<rect x="48" y="560" width="1104" height="120" rx="4" fill="#ffffff" stroke="#e3e0d8" stroke-width="1"/>
+<text x="72" y="594" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="19" font-weight="700" fill="#141413" text-anchor="start" opacity="1">半喷管套零件</text>
+<text x="72" y="618" font-family="Georgia,'Times New Roman',serif" font-size="12.5" font-weight="400" fill="#8c8982" text-anchor="start" font-style="italic" opacity="1">Half nozzle jacket</text>
+<text x="72" y="642" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12.5" font-weight="400" fill="#52504c" text-anchor="start" opacity="1">单个零件的实测拆解</text>
+<text x="340" y="592" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="600" fill="#141413" text-anchor="start" opacity="1">钢材原料仅值 $200</text>
+<text x="936" y="592" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="600" fill="#52504c" text-anchor="end" opacity="1">成品零件采购价 $13,000</text>
+<rect x="316" y="604" width="620" height="40" rx="0" fill="url(#hatch)" stroke="#c6c3bb" stroke-width="1"/>
+<rect x="316" y="604" width="10" height="40" rx="0" fill="#141413"/>
+<line x1="321.0" y1="593" x2="321.0" y2="605" stroke="#141413" stroke-width="1.2"/>
+<line x1="317" y1="604" x2="317" y2="644" stroke="#141413" stroke-width="3"/>
+<text x="346" y="629" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="13" font-weight="400" fill="#52504c" text-anchor="start" opacity="1">$200 的钢材变成 $13,000 的零件：多出的 $12,800 藏在设计与制造里</text>
+<text x="1104" y="612" font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" fill="#c94626" text-anchor="end" opacity="1">65×</text>
+<text x="1104" y="640" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="12" font-weight="400" fill="#52504c" text-anchor="end" opacity="1">白痴指数 = 65</text>
+<rect x="48" y="722" width="8" height="8" rx="0" fill="#c94626"/>
+<text x="68" y="735" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="17" font-weight="600" fill="#141413" text-anchor="start" opacity="1">关键换问：不问「怎么把 600 砍到 590」，改问「怎么把这些 80 美元的原子更高效地摆成电芯的形状」。</text>
+</svg>
