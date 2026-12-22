@@ -49,10 +49,9 @@ D:\blog\
 │   └── images\                    # 站点静态图片（gitkeep 占位）
 ├── src\
 │   ├── components\                # 可复用组件
-│   │   ├── Header.astro           # 顶栏（sticky、滚动收起、主题/语言切换按钮）
-│   │   ├── SiteIntro.astro        # 首页介绍 + GitHub/LeetCode/关于 图标
-│   │   ├── PostItem.astro         # 文章列表项（标题 + metadata，无摘要）
-│   │   ├── PostMeta.astro         # 「日期 · 约N分钟 · 标签」行
+│   │   ├── Header.astro           # 浮动胶囊导航（毛玻璃 + 液态玻璃滑块）
+│   │   ├── PostItem.astro         # 索引行（编号 / 标题 / 点线引导 / 日期）
+│   │   ├── PostMeta.astro         # 「日期 · 约N分钟 · 标签」行，数字走等宽
 │   │   └── ProjectItem.astro      # 项目列表项（单列、无卡片）
 │   ├── config\
 │   │   ├── site.ts                # 站点信息（name/github/leetcode）
@@ -72,13 +71,13 @@ D:\blog\
 │   │   ├── posts\[slug].astro     # /posts/:slug/ 文章页（动态路由）
 │   │   └── tags\index.astro、[tag].astro   # /tags/ 与 /tags/:tag/
 │   ├── styles\
-│   │   ├── tokens.css             # ★ 设计变量（颜色/宽度/字号/间距 + dark 覆盖）
-│   │   ├── global.css             # reset、基础样式、focus-visible、reduced-motion
+│   │   ├── tokens.css             # ★ 设计变量（深色单主题 / 暖黑 / 珊瑚强调色）
+│   │   ├── global.css             # reset、基础样式、focus-visible、胶片颗粒、reduced-motion
 │   │   └── prose.css              # 文章排版 + 代码块工具栏 + KaTeX 样式
 │   └── utils\
 │       ├── path.ts                # 内部链接统一加 base 前缀（必须用它，别硬编码 /）
 │       ├── reading-time.ts        # 阅读时长估算（中英文）
-│       └── client.ts              # 前端交互：主题/语言切换、滚动收起、代码块工具栏
+│       └── client.ts              # 前端交互：主题/语言切换、代码块工具栏
 ├── studio\                        # ★ 本地写作工具前端（已 gitignore，不发布）
 │   ├── index.html / studio.css / studio.js
 ├── tools\
@@ -104,17 +103,19 @@ D:\blog\
 - `src/pages/` 文件名即路由；`[slug].astro` / `[tag].astro` 是动态路由。
 
 ### 4.3 设计语言（改视觉前必读）
-- **原则：Lil'Log × Medium —— 内容优先、文字优先、无卡片、无阴影、无渐变、低装饰。**
-- 颜色只用五层：`background / text / muted / border / accent`（`tokens.css`）。
-- 强调色唯一：蓝色 `--color-accent: #1a56db`（dark 模式 `#6fa8ff`）。
-- 正文宽度 720px，阅读宽度约 680px，正文 17px / 1.75。
-- 浅色背景 `#f7f7f5`（偏暖淡灰），文章页更白 `#fbfbfa`。
-- **禁止**：大圆角卡片、box-shadow、渐变背景、彩色 tech badge、portfolio card grid、滚动进场动画、每项目不同配色、引入 UI 库/在线字体。
-- 交互克制：只允许 `color 150ms`、`transform 150ms`；`prefers-reduced-motion` 已全局处理。
+- **概念：「深空·暖调」。深色单主题，首屏是一幅全幅生成艺术，往下是克制的文章索引。结构参考 https://blog.maximeheckel.com/ ，质感参考 https://lynnandtonic.com/ （颗粒底 + 点线索引）。**
+- **不做明暗两套。** 全站只有暖黑 `--bg: #12100e`，顶栏没有主题切换按钮。
+- 画布 `--canvas: 1280px`，正文阅读宽度 `--measure: 680px`，左右留白 `--gutter: 48px`。
+- 颜色变量：`--bg / --bg-2 / --panel / --ink / --ink-2 / --ink-3 / --hair / --accent / --glow`。强调色是珊瑚 `#ff8a5c`，只用在品牌句点、链接悬停。
+- 字体：标题和正文都用无衬线；等宽只给编号、日期、数字（`.mono`）。**不要把中文小字塞进等宽字体。**
+- **全站有一层胶片颗粒**（`global.css` 的 `body::after`，SVG `feTurbulence`，`opacity: .05`）。深色底靠它避免「塑料感」，别删。
+- 间距用 `--s1` 到 `--s10`，字号直接写 px（大标题用 clamp）。
+- **禁止**：卡片网格、大圆角色块、彩色 badge、滚动进场动画、引入 UI 库/在线字体。首屏图只允许一个 70s 的缓慢缩放（`prefers-reduced-motion` 已禁用）。
 
-### 4.4 主题（亮/暗）
-- 通过 `<html data-theme="dark">` 切换，`tokens.css` 中 `:root[data-theme='dark']` 覆盖颜色变量。
-- `client.ts` + `Layout.astro` 防闪烁内联脚本管理 localStorage（key: `theme`）。
+### 4.4 主题
+- 只有深色一套，`tokens.css` 直接写在 `:root`，不读 `data-theme`。
+- `Layout.astro` 的防闪烁内联脚本只恢复语言（`localStorage.lang`）。
+- 代码块主题独立：`client.ts` 的 `applyCodeTheme()` 默认 `dark`，用户可用代码块右上角的 ◐ 单独切换。
 
 ### 4.5 中英切换（UI 文案，不含正文）
 - 机制：`src/config/i18n.ts` 定义 `ui.zh / ui.en` 字典；HTML 元素标 `data-i18n="key"`；`client.ts` 的 `applyLang()` 按当前语言替换 textContent。
@@ -136,8 +137,18 @@ D:\blog\
 - KaTeX CSS 在 `Layout.astro` 顶部 import。
 
 ### 4.8 顶部导航
-- `Header.astro`：sticky 吸顶、滚动后中间导航淡出只留站名+按钮；导航项：文章/归档/项目/关于（**Tags 不进一级导航**，从文章元信息进入）。
-- 站名 `LemonNK` 作为身份，20px/700；工具按钮（☀/🌙 主题、中/EN）弱化设计。
+- `Header.astro`：**fixed 浮动胶囊**，居中，`backdrop-filter: blur(20px)` + 半透明底 + 细边框 + 内高光，悬在首屏之上。
+- **导航只保留「索引 / 关于」**；归档、语录、项目从首屏撤下，但页面和路由都保留。
+- 胶囊里有一块**液态玻璃滑块**（`.nav-glass`），跟随指针和当前页移动，缓动 `cubic-bezier(0.22, 1, 0.36, 1) 420ms`。字体加载、窗口缩放、中英切换后都要重新量宽度（`client.ts` 在 `applyLang()` 末尾派发一次 `resize`）。
+- **没有主题切换按钮**。
+
+### 4.9 首页结构、首屏图与索引行
+- 首页是「全幅首屏 + 完整文章索引」，**没有头条推荐**。
+- 首屏文案保持简单：大字站名 `LemonNK.` + 一行 `home.intro`，不要写成口号式宣言。
+- 首屏图固定为 `public/images/hero.png`（AI 生成，替换它就能换首屏）。`index.astro` 里的 `.hero` 用负 margin 抵消容器的 `padding-top`，达到全幅效果。
+- `PostItem.astro` 是索引行：编号 / 标题 / **点线引导** / 日期，一行一篇，**不放摘要**。
+- **注意**：`applyLang` 用 `innerHTML` 重建的元素没有 Astro 作用域属性，相关选择器必须写 `:global()`。
+- **注意**：Astro dev 对组件 `<style>` 的热更新偶尔会丢规则，样式没生效时先 `npx astro dev stop` 再重启，别急着改代码。
 
 ## 5. 写作与发布（两条路）
 

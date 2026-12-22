@@ -5,7 +5,7 @@ import { projects } from '../config/projects';
 ---
 
 <Layout title="Projects">
-  <h1 class="visually-hidden" data-i18n="projects.title">项目</h1>
+  <h1 class="page-title" data-i18n="projects.title">项目</h1>
 
   <div class="projects-switch" role="tablist" aria-label="项目视图切换">
     <button id="projects-tab-experience" type="button" role="tab" aria-selected="true" aria-controls="projects-experience" data-view="experience" class="is-active" data-i18n="projects.view.experience">体验</button>
@@ -16,7 +16,7 @@ import { projects } from '../config/projects';
     <div class="project-stage" data-project-stage>
       <aside class="project-rail" aria-label="Project progress">
         <p class="rail-label">PROJECTS</p>
-        <p class="rail-count"><span data-project-current>01</span><span aria-hidden="true"> / </span><span>{String(projects.length).padStart(2, '0')}</span></p>
+        <p class="rail-count mono"><span data-project-current>01</span><span aria-hidden="true"> / </span><span>{String(projects.length).padStart(2, '0')}</span></p>
       </aside>
       <div class="project-panels">
       {projects.map((project, index) => <ProjectItem project={project} index={index} />)}
@@ -42,63 +42,64 @@ import { projects } from '../config/projects';
 </Layout>
 
 <style>
-  .visually-hidden { height: 1px; margin: -1px; overflow: hidden; position: absolute; width: 1px; clip: rect(0 0 0 0); white-space: nowrap; }
+  .page-title {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: var(--s8) 0 var(--s6);
+  }
 
-  /* 视图切换：胶囊分段，复用 ME/AI 版块切换的滑动胶囊语言 */
-  .projects-switch { border: 1px solid var(--color-border); border-radius: 999px; display: inline-grid; grid-template-columns: repeat(2, 1fr); margin: clamp(1.5rem, 3vw, 2rem) 0 var(--space-md); overflow: hidden; padding: 2px; position: relative; }
-  .projects-switch::before { background: var(--color-text); border-radius: 999px; content: ''; height: calc(100% - 4px); left: 2px; position: absolute; top: 2px; transition: transform 240ms cubic-bezier(.2,.8,.2,1); width: calc(50% - 2px); }
-  .projects-switch:has([data-view='list'].is-active)::before { transform: translateX(100%); }
-  .projects-switch button { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; font: 700 12px/1 inherit; letter-spacing: .04em; min-width: 72px; padding: 8px 18px; position: relative; transition: color 180ms ease; z-index: 1; }
-  .projects-switch button.is-active { color: var(--color-bg); }
+  .projects-switch { display: inline-flex; border: 1px solid var(--hair); margin-bottom: var(--s7); }
+  .projects-switch button { background: transparent; border: 0; color: var(--ink-3); cursor: pointer;
+    font-family: var(--font-body); font-size: 13px; padding: 6px 18px; transition: color 150ms ease; }
+  .projects-switch button + button { border-left: 1px solid var(--hair); }
+  .projects-switch button.is-active { background: var(--ink); color: var(--bg); }
   .projects-switch button:focus-visible { outline-offset: -3px; }
 
-  /* 列表视图：单列文字列表，无卡片 */
-  .projects-list { margin: 0 0 var(--space-lg); }
+  /* 列表视图 */
   .project-list { list-style: none; margin: 0; padding: 0; }
-  .project-row { border-top: 1px solid var(--color-border); padding: var(--space-md) 0; }
-  .project-row:last-child { border-bottom: 1px solid var(--color-border); }
-  .project-row h2 { font-size: clamp(1.35rem, 3vw, 1.6rem); font-weight: 650; letter-spacing: -.02em; line-height: var(--line-height-tight); margin: 0 0 var(--space-xs); }
-  .project-row h2 a { transition: color 180ms ease; }
-  .project-row h2 a:hover { color: var(--color-accent); }
-  .project-desc { color: var(--color-text); font-size: var(--font-size-base); line-height: var(--line-height-base); margin: 0; max-width: 62ch; }
+  .project-row { border-bottom: 1px solid var(--hair); padding: var(--s6) 0; }
+  .project-row h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em;
+    line-height: 1.3; margin: 0 0 var(--s3); }
+  .project-row h2 a:hover { color: var(--accent); }
+  .project-desc { color: var(--ink-2); font-size: 15px; line-height: 1.85; margin: 0; max-width: 60ch; }
 
-  /* 体验视图（原逻辑保留，仅因顶部切换条把全屏高度收一档） */
-  .projects-experience { margin: clamp(4rem, 12vw, 8rem) 0 var(--space-lg); }
-  .project-stage { display: grid; gap: var(--space-lg); grid-template-columns: 112px minmax(0, 1fr); }
-  .project-rail { align-self: start; border-top: 1px solid var(--color-border); display: grid; gap: var(--space-xs); padding-top: var(--space-sm); }
-  .rail-label, .rail-count { font-family: Georgia, 'Times New Roman', serif; letter-spacing: .1em; margin: 0; }
-  .rail-label { color: var(--color-text-muted); font-size: 12px; }
-  .rail-count { font-size: clamp(1.35rem, 2.5vw, 1.8rem); white-space: nowrap; }
+  /* 体验视图 */
+  .project-stage { display: grid; gap: var(--s7); grid-template-columns: 96px minmax(0, 1fr); }
+  .project-rail { align-self: start; border-top: 1px solid var(--hair); display: grid; gap: var(--s3); padding-top: var(--s4); }
+  .rail-label { color: var(--ink-3); font-size: 11px; letter-spacing: .14em; margin: 0; }
+  .rail-count { font-size: 20px; margin: 0; white-space: nowrap; }
   .project-panels { min-width: 0; }
-  .project-panels :global(.project-panel) { border-top: 1px solid var(--color-border); padding: 0 0 var(--space-lg); }
-  .project-panels :global(.project-panel + .project-panel) { padding-top: var(--space-lg); }
-  .project-panels :global(.project-number) { color: var(--color-text-muted); font-family: Georgia, 'Times New Roman', serif; font-size: 13px; letter-spacing: .1em; margin: 0 0 var(--space-sm); }
+  .project-panels :global(.project-panel) { border-top: 1px solid var(--hair); padding: var(--s5) 0 var(--s8); }
+  .project-panels :global(.project-number) { color: var(--ink-3); font-size: 13px; margin: 0 0 var(--s5); }
   .project-panels :global(.project-copy) { max-width: 620px; }
-  .project-panels :global(.project-panel h2) { display: inline; font-size: clamp(3rem, 6.2vw, 5.2rem); font-weight: 800; letter-spacing: -.085em; line-height: .94; margin: 0; overflow-wrap: normal; white-space: nowrap; }
-  .project-panels :global(.project-panel h2 a) { transition: color 180ms ease; }
-  .project-panels :global(.project-panel h2 a:hover) { color: var(--color-accent); }
-  .project-panels :global(.project-narrative) { display: inline; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.18rem, 2.4vw, 1.55rem); line-height: 1.55; margin: 0 0 0 .22em; }
-  .projects-experience.is-interactive { margin: 0; min-height: calc(100svh - 5.5rem); }
-  .projects-experience.is-interactive .project-stage { align-items: center; animation: project-stage-arrival 300ms ease-out both; min-height: calc(100svh - 5.5rem); }
+  .project-panels :global(.project-panel h2) { display: block;
+    font-size: clamp(1.6rem, 4.4vw, 2.8rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15;
+    margin: 0 0 var(--s5); overflow-wrap: anywhere; }
+  .project-panels :global(.project-panel h2 a:hover) { color: var(--accent); }
+  .project-panels :global(.project-narrative) { display: block; font-size: 16px;
+    line-height: 1.85; color: var(--ink-2); margin: 0; }
+
+  .projects-experience.is-interactive .project-stage { align-items: center; min-height: 62vh; }
   .projects-experience.is-interactive .project-rail { align-self: center; }
-  .projects-experience.is-interactive .project-panels { height: min(64vh, 610px); position: relative; }
-  .projects-experience.is-interactive .project-panels :global(.project-panel) { display: block; inset: 0; opacity: 0; padding: 0; pointer-events: none; position: absolute; transition: opacity 160ms ease, visibility 0s linear 160ms; visibility: hidden; }
-  .projects-experience.is-interactive .project-panels :global(.project-panel.is-active) { opacity: 1; pointer-events: auto; transition: opacity 160ms ease, visibility 0s linear 0s; visibility: visible; }
-  @keyframes project-stage-arrival { from { opacity: 0; } to { opacity: 1; } }
+  .projects-experience.is-interactive .project-panels { height: min(58vh, 520px); position: relative; }
+  .projects-experience.is-interactive .project-panels :global(.project-panel) {
+    display: block; inset: 0; opacity: 0; padding: 0; border-top: 0; pointer-events: none; position: absolute;
+    transition: opacity 160ms ease, visibility 0s linear 160ms; visibility: hidden; }
+  .projects-experience.is-interactive .project-panels :global(.project-panel.is-active) {
+    opacity: 1; pointer-events: auto; transition: opacity 160ms ease, visibility 0s linear 0s; visibility: visible; }
+
   @media (max-width: 600px) {
-    .projects-switch { margin-top: var(--space-sm); }
-    .project-row { padding: var(--space-sm) 0; }
-    .projects-experience { margin-top: var(--space-lg); }
-    .project-stage { gap: var(--space-md); grid-template-columns: 1fr; }
-    .project-rail { display: flex; gap: var(--space-sm); justify-content: space-between; padding-top: var(--space-xs); }
-    .rail-count { font-size: 1.1rem; }
-    .project-panels :global(.project-panel h2) { font-size: clamp(2rem, 11.5vw, 3.5rem); }
-    .project-panels :global(.project-narrative) { font-size: 1.06rem; line-height: 1.6; }
-    .projects-experience.is-interactive .project-stage { align-content: center; min-height: calc(100svh - 5.5rem); }
-    .projects-experience.is-interactive .project-panels { height: min(62vh, 540px); }
+    .project-row { padding: var(--s5) 0; }
+    .project-stage { gap: var(--s6); grid-template-columns: 1fr; }
+    .project-rail { display: flex; gap: var(--s5); justify-content: space-between; padding-top: var(--s3); }
+    .rail-count { font-size: 16px; }
+    .projects-experience.is-interactive .project-stage { align-content: center; }
+    .projects-experience.is-interactive .project-panels { height: min(56vh, 480px); }
   }
+
   @media (prefers-reduced-motion: reduce) {
-    .projects-experience.is-interactive .project-stage { animation: none; }
     .projects-experience.is-interactive .project-panels :global(.project-panel) { transition: none; }
   }
 </style>

@@ -1,43 +1,160 @@
 ---
-// index.astro — 首页：简短介绍 + 文章内容流（标题 + metadata，无摘要、无标题分组）
+// index.astro — 首页：全幅首屏 + 文章索引
 import Layout from '../layouts/Layout.astro';
-import SiteIntro from '../components/SiteIntro.astro';
 import PostItem from '../components/PostItem.astro';
 import { getCollection } from 'astro:content';
-import { readingTime } from '../utils/reading-time';
+import { path } from '../utils/path';
 
 const posts = (await getCollection('posts'))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-const latestPosts = posts.slice(0, 5);
 ---
 
 <Layout>
-  <SiteIntro />
+  <section class="hero">
+    <img class="hero-art" src={path('/images/hero.png')} alt="" fetchpriority="high" />
+    <div class="hero-scrim" aria-hidden="true"></div>
 
-  <ul class="home-posts">
-    {latestPosts.map((post) => (
-      <PostItem
-        slug={post.id}
-        title={post.data.title}
-        pubDate={post.data.pubDate}
-        readingTime={readingTime(post.body)}
-        tags={post.data.tags}
-      />
-    ))}
-  </ul>
+    <div class="hero-content">
+      <h1 class="hero-title">LemonNK<span class="dot" aria-hidden="true">.</span></h1>
+      <p class="hero-sub" data-i18n="home.intro">
+        南京大学智能科学与技术学院在读。写机器学习，也写日常。
+      </p>
+    </div>
+
+    <span class="hero-hint mono" aria-hidden="true">SCROLL ↓</span>
+  </section>
+
+  <section class="index" aria-labelledby="index-heading">
+    <h2 class="index-head" id="index-heading">
+      <span data-i18n="home.index">索引</span>
+      <span class="mono">{String(posts.length).padStart(2, '0')}</span>
+    </h2>
+
+    <ol class="index-list">
+      {posts.map((post, i) => (
+        <PostItem
+          slug={post.id}
+          title={post.data.title}
+          pubDate={post.data.pubDate}
+          index={i + 1}
+        />
+      ))}
+    </ol>
+  </section>
 </Layout>
 
 <style>
-  .home-posts {
-    animation: posts-arrival 360ms 330ms cubic-bezier(.2,.8,.2,1) both;
+  .hero {
+    position: relative;
+    margin: -132px calc(var(--gutter) * -1) var(--s9);
+    height: 100svh;
+    min-height: 620px;
+    max-height: 1040px;
+    overflow: hidden;
+  }
+
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: drift 70s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(18, 16, 14, 0.55) 0%,
+      rgba(18, 16, 14, 0.05) 35%,
+      rgba(18, 16, 14, 0.35) 70%,
+      var(--bg) 100%
+    );
+  }
+
+  .hero-content {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: var(--s9);
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    margin: 0 0 var(--s5);
+    color: #fff;
+    text-shadow: 0 2px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero-title .dot {
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    max-width: 34ch;
+  }
+
+  .hero-hint {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--s9);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+  }
+
+  .index-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s5);
+    padding-bottom: var(--s5);
+    border-bottom: 1px solid var(--hair);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: var(--ink-3);
+  }
+
+  .index-list {
+    list-style: none;
     padding: 0;
     margin: 0;
   }
 
-  @keyframes posts-arrival {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+  @media (max-width: 760px) {
+    .hero {
+      margin-top: -104px;
+      min-height: 560px;
+    }
+
+    .hero-content {
+      bottom: var(--s8);
+    }
+
+    .hero-hint {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-art {
+      animation: none;
+    }
   }
 </style>

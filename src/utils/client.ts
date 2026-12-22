@@ -68,6 +68,12 @@ function applyLang() {
     }
   });
 
+  // 少量文案带标签（比如首页宣言里的换行和强调色），单独走 innerHTML
+  document.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => {
+    const key = el.dataset.i18nHtml as keyof typeof dict;
+    if (key in dict) el.innerHTML = dict[key];
+  });
+
   document.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach((el) => {
     const key = el.dataset.i18nTitle as keyof typeof dict;
     if (key in dict) el.title = dict[key];
@@ -80,6 +86,9 @@ function applyLang() {
 
   const langBtn = document.querySelector<HTMLElement>('[data-action="lang"]');
   if (langBtn) langBtn.textContent = lang === 'zh' ? 'EN' : '中';
+
+  // 文案宽度变了，导航里的液态玻璃滑块需要重新量一次
+  window.dispatchEvent(new Event('resize'));
 }
 
 document.querySelectorAll<HTMLElement>('[data-action="theme"]').forEach((btn) => {
@@ -108,12 +117,11 @@ document.querySelectorAll<HTMLElement>('[data-action="lang"]').forEach((btn) => 
 // 代码块增强：给每个代码块加工具栏（语言名 + 明暗切换），切换作用于全页并持久化
 // 代码主题：light/dark 两态。首次访问跟随站点主题（同色），此后「同色联动、异色锁定」
 function applyCodeTheme() {
-  // 首次访问（无存储值）：默认与站点主题一致
+  // 全站深色，代码块默认也是深色；用户手动改过就尊重他的选择
   if (localStorage.getItem(CODE_THEME_KEY) === null) {
-    const site = document.documentElement.dataset.theme;
-    save(CODE_THEME_KEY, site === 'dark' ? 'dark' : 'light');
+    save(CODE_THEME_KEY, 'dark');
   }
-  const theme = stored(CODE_THEME_KEY, 'light');
+  const theme = stored(CODE_THEME_KEY, 'dark');
   document.querySelectorAll<HTMLElement>('.code-block').forEach((el) => {
     el.classList.toggle('code-dark', theme === 'dark');
   });
@@ -143,7 +151,7 @@ document.querySelectorAll<HTMLElement>('pre.astro-code').forEach((pre) => {
   toggle.setAttribute('aria-label', '切换代码主题');
   toggle.addEventListener('click', () => {
     // 手动切换：基于当前显示颜色取反
-    const current = stored(CODE_THEME_KEY, 'light') === 'dark' ? 'dark' : 'light';
+    const current = stored(CODE_THEME_KEY, 'dark') === 'dark' ? 'dark' : 'light';
     const next = current === 'dark' ? 'light' : 'dark';
     save(CODE_THEME_KEY, next);
     applyCodeTheme();

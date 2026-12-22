@@ -1,36 +1,104 @@
 ---
-// PostItem.astro — 文章列表项（Lil'Log 式：标题 + metadata，无卡片、无边框、无摘要）
-import PostMeta from './PostMeta.astro';
+// PostItem.astro — 索引行：编号 / 标题 / 点线引导 / 日期
+// 参考 Lynn Fisher 的点线索引，一行一篇，没有摘要
 import { path } from '../utils/path';
 
 interface Props {
   slug: string;
   title: string;
   pubDate: Date;
-  readingTime: number;
-  tags: string[];
+  index: number;
 }
 
-const { slug, title, pubDate, readingTime, tags } = Astro.props;
+const { slug, title, pubDate, index } = Astro.props;
+const no = String(index).padStart(2, '0');
+const iso = pubDate.toISOString().slice(0, 10);
 ---
 
-<li class="post-item">
-  <h2 class="post-title">
-    <a href={path(`/posts/${slug}/`)}>{title}</a>
-  </h2>
-  <PostMeta pubDate={pubDate} readingTime={readingTime} tags={tags} />
+<li class="row">
+  <a class="row-link" href={path(`/posts/${slug}/`)}>
+    <span class="no mono" aria-hidden="true">{no}</span>
+    <span class="row-title">{title}</span>
+    <span class="leader" aria-hidden="true"></span>
+    <time class="row-date mono" datetime={iso}>{iso.replace(/-/g, '.')}</time>
+  </a>
 </li>
 
 <style>
-  .post-item {
+  .row {
     list-style: none;
-    margin-bottom: var(--space-md);
   }
 
-  .post-title {
-    font-size: 20px;
-    font-weight: 600;
-    line-height: var(--line-height-tight);
-    margin-bottom: var(--space-xs);
+  .row-link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s5);
+    padding: var(--s5) 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .no {
+    font-size: 12px;
+    color: var(--ink-3);
+    flex: none;
+  }
+
+  .row-title {
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.5;
+    color: var(--ink-2);
+    transition: color 180ms ease;
+  }
+
+  /* 点线引导：把标题和日期连起来，也让长标题不会挤到日期 */
+  .leader {
+    flex: 1;
+    min-width: 24px;
+    border-bottom: 1px dotted var(--ink-3);
+    opacity: 0.4;
+    transform: translateY(-4px);
+    transition: opacity 180ms ease;
+  }
+
+  .row-date {
+    flex: none;
+    font-size: 13px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .row-link:hover .row-title {
+    color: var(--accent);
+  }
+
+  .row-link:hover .leader {
+    opacity: 0.8;
+  }
+
+  .row-link:hover .row-date {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 760px) {
+    .row-link {
+      flex-wrap: wrap;
+      gap: var(--s2) var(--s4);
+    }
+
+    .row-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 17px;
+    }
+
+    .leader {
+      display: none;
+    }
+
+    .row-date {
+      flex-basis: 100%;
+    }
   }
 </style>

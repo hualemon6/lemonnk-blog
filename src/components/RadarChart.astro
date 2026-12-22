@@ -107,43 +107,38 @@ const ariaLabel = `${ui.zh['radar.title']}：${dimensions
 </figure>
 
 <style>
-  .radar { margin: clamp(3.5rem, 8vw, 5.5rem) 0 0; }
+  .radar { margin: var(--s8) 0 0; }
 
   .radar-head {
     align-items: baseline;
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--hair);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-sm);
+    gap: var(--s3) var(--s5);
     justify-content: space-between;
-    padding-top: var(--space-sm);
+    padding-top: var(--s4);
   }
-  .radar-title { font-size: var(--font-size-small); font-weight: 600; letter-spacing: .06em; margin: 0; }
-  .radar-updated { color: var(--color-text-muted); font-size: 12px; margin: 0; }
+  .radar-title { font-size: 13px; font-weight: 400; letter-spacing: .14em; margin: 0; color: var(--ink-3); }
+  .radar-updated { color: var(--ink-3); font-size: 12px; margin: 0; }
 
-  /* 两栏：图左、数值表右。右侧列固定宽度，让图形吃掉剩下全部宽度 */
-  .radar-body { align-items: center; display: grid; gap: var(--space-md); grid-template-columns: minmax(0, 1fr) 168px; margin-top: var(--space-md); }
+  /* 两栏：图左、数值表右 */
+  .radar-body { align-items: center; display: grid; gap: var(--s7); grid-template-columns: minmax(0, 1fr) 200px; margin-top: var(--s6); max-width: 860px; }
 
-  /* 字号写成 em，基准取 --font-size-base；在 SVG 里它等于用户单位，
-     随 viewBox 一起缩放，因此桌面端实际渲染约 17px，与全站正文同级。 */
-  .radar-svg { display: block; font-size: var(--font-size-base); height: auto; max-width: 100%; overflow: visible; width: 100%; }
-  .radar-grid polygon { fill: none; stroke: var(--color-border); stroke-width: 1; }
-  .radar-axes line { stroke: var(--color-border); stroke-width: 1; }
-  .radar-area { fill: var(--color-accent); fill-opacity: .14; stroke: var(--color-accent); stroke-linejoin: round; stroke-width: 1.5; }
-  .radar-dots circle { fill: var(--color-accent); }
-  .radar-label { fill: var(--color-text-muted); font-family: inherit; font-size: 1em; }
+  .radar-svg { display: block; font-size: 16px; height: auto; max-width: 100%; overflow: visible; width: 100%; }
+  .radar-grid polygon { fill: none; stroke: var(--hair); stroke-width: 1; }
+  .radar-axes line { stroke: var(--hair); stroke-width: 1; }
+  .radar-area { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); stroke-linejoin: round; stroke-width: 1.5; }
+  .radar-dots circle { fill: var(--accent); }
+  .radar-label { fill: var(--ink-3); font-family: inherit; font-size: 1em; }
 
-  /* 数值表：单列行式，分隔线与项目列表同一套语言 */
   .radar-list { display: grid; margin: 0; }
-  .radar-row { align-items: baseline; border-top: 1px solid var(--color-border); display: flex; gap: var(--space-sm); justify-content: space-between; padding: .55rem 0; }
-  .radar-row:last-child { border-bottom: 1px solid var(--color-border); }
-  .radar-row dt { color: var(--color-text-muted); font-size: var(--font-size-small); }
-  .radar-row dd { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; line-height: 1; margin: 0; }
+  .radar-row { align-items: baseline; border-top: 1px solid var(--hair); display: flex; gap: var(--s5); justify-content: space-between; padding: .55rem 0; }
+  .radar-row:last-child { border-bottom: 1px solid var(--hair); }
+  .radar-row dt { color: var(--ink-3); font-size: 13px; }
+  .radar-row dd { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 20px; line-height: 1; margin: 0; }
 
   @media (max-width: 600px) {
-    /* 窄屏回落成上下堆叠，图形占满宽度；字号在用户单位上放大一档，
-       抵消整体缩放，否则标签会小到看不清 */
-    .radar-body { gap: var(--space-sm); grid-template-columns: minmax(0, 1fr); }
+    .radar-body { gap: var(--s5); grid-template-columns: minmax(0, 1fr); }
     .radar-svg { font-size: 1.12rem; }
   }
 </style>

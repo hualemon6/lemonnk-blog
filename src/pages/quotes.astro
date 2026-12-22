@@ -35,7 +35,7 @@ const total = quotes.length;
       </div>
 
       <div class="quotes-foot">
-        <span class="quotes-count" aria-hidden="true">
+        <span class="quotes-count mono" aria-hidden="true">
           <span data-current>{pad(1)}</span><span class="quotes-sep">/</span>{pad(total)}
         </span>
         <span class="quotes-hint" data-i18n="quotes.hint">滚动切换</span>
@@ -45,26 +45,11 @@ const total = quotes.length;
 </Layout>
 
 <style>
-  :global(body.page-quotes) {
-    overflow: hidden;
-  }
-
-  .visually-hidden {
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
-    width: 1px;
-    clip: rect(0 0 0 0);
-  }
-
   .quotes {
     display: flex;
     align-items: center;
-    justify-content: center;
-    height: calc(100svh - 120px);
-    min-height: 480px;
+    min-height: 74vh;
+    padding: var(--s8) 0;
   }
 
   .quotes-inner {
@@ -72,19 +57,13 @@ const total = quotes.length;
     flex-direction: column;
     justify-content: center;
     width: 100%;
-    max-width: var(--prose-width);
-    height: 100%;
-    padding: clamp(2rem, 6vh, 4rem) 0;
   }
 
   .quotes-kicker {
-    color: var(--color-text-muted);
-    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--ink-3);
     font-size: 12px;
-    letter-spacing: 0.36em;
-    text-indent: 0.36em;
-    text-align: center;
-    margin-bottom: clamp(2.5rem, 7vh, 5rem);
+    letter-spacing: 0.3em;
+    margin-bottom: var(--s8);
   }
 
   .quote-track {
@@ -93,7 +72,6 @@ const total = quotes.length;
   }
 
   .quote-slide {
-    align-items: center;
     display: flex;
     flex-direction: column;
     grid-area: 1 / 1;
@@ -101,77 +79,52 @@ const total = quotes.length;
     margin: 0;
     pointer-events: none;
     position: relative;
-    text-align: center;
     visibility: hidden;
   }
 
   .quote-slide[data-active='true'] {
-    animation: quote-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: quote-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     pointer-events: auto;
     visibility: visible;
   }
 
   @keyframes quote-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .quote-slide::before {
-    color: var(--color-accent);
-    content: '“';
-    display: block;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(3rem, 9vw, 5rem);
-    line-height: 0.4;
-    opacity: 0.32;
-    margin-bottom: clamp(1.25rem, 3vh, 2rem);
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   .quote-text {
-    font-family: var(--font-family-display);
-    font-size: clamp(1.6rem, 4.2vw, 2.9rem);
-    font-weight: 600;
+    font-size: clamp(1.6rem, 4.6vw, 3.2rem);
+    font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 1.55;
+    line-height: 1.35;
     margin: 0;
+    max-width: 24ch;
+    color: var(--ink);
     text-wrap: balance;
   }
 
   .quote-author {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+    color: var(--ink-3);
+    font-size: 13px;
     letter-spacing: 0.02em;
-    margin-top: clamp(1.5rem, 4vh, 2.5rem);
+    margin-top: var(--s6);
   }
 
   .quote-dash {
     margin-right: 0.35em;
+    color: var(--accent);
   }
 
   .quotes-foot {
     align-items: center;
-    color: var(--color-text-muted);
+    color: var(--ink-3);
     display: flex;
-    font-size: 12px;
+    font-size: 13px;
     justify-content: space-between;
-    letter-spacing: 0.14em;
-    margin-top: clamp(3rem, 9vh, 6rem);
-  }
-
-  .quotes-count {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.06em;
-  }
-
-  .quotes-count [data-current] {
-    color: var(--color-text);
+    margin-top: var(--s8);
+    padding-top: var(--s5);
+    border-top: 1px solid var(--hair);
   }
 
   .quotes-sep {
@@ -179,28 +132,9 @@ const total = quotes.length;
     opacity: 0.5;
   }
 
-  .quotes-hint {
-    text-transform: uppercase;
-  }
-
   @media (max-width: 600px) {
-    .quotes {
-      height: calc(100svh - 100px);
-      min-height: 440px;
-    }
-
-    .quotes-kicker {
-      margin-bottom: clamp(2rem, 6vh, 3rem);
-    }
-
     .quote-text {
-      font-size: clamp(1.45rem, 6.4vw, 2rem);
-      line-height: 1.6;
-    }
-
-    .quotes-foot {
-      font-size: 11px;
-      letter-spacing: 0.1em;
+      max-width: 100%;
     }
   }
 </style>

@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const authoringMode = post.data.mode === 'me'
   ? (configuredEditions[post.id as keyof typeof configuredEditions] ?? 'me')
   : post.data.mode;
@@ -50,6 +50,6 @@ const prev = index > 0 ? allPosts[index - 1] : undefined;
 const next = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
 ---
 
-<PostLayout title={post.data.title} pubDate={post.data.pubDate} tags={post.data.tags} readingTime={readingTime(post.body)} authoringMode={authoringMode} aiContent={aiContent} prev={prev && { slug: prev.id, title: prev.data.title }} next={next && { slug: next.id, title: next.data.title }}>
+<PostLayout title={post.data.title} pubDate={post.data.pubDate} tags={post.data.tags} readingTime={readingTime(post.body)} authoringMode={authoringMode} aiContent={aiContent} headings={headings} prev={prev && { slug: prev.id, title: prev.data.title }} next={next && { slug: next.id, title: next.data.title }}>
   <Content />
 </PostLayout>

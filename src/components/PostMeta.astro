@@ -1,75 +1,50 @@
 ---
-// PostMeta.astro — 「日期 · 阅读时长 · 标签」一行，全站复用
-// 想改日期格式或展示方式，只改这里
+// PostMeta.astro — 「日期 · 阅读时长 · 标签」一行
 import { path } from '../utils/path';
 
 interface Props {
   pubDate: Date;
   readingTime: number;
   tags: string[];
-  authoringMode?: 'me' | 'ai';
+  showDate?: boolean;
 }
 
-const { pubDate, readingTime, tags, authoringMode } = Astro.props;
-
-const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const { pubDate, readingTime, tags, showDate = true } = Astro.props;
+const iso = pubDate.toISOString().slice(0, 10);
 ---
 
 <p class="post-meta">
-  <time datetime={pubDate.toISOString()}>{dateFormatter.format(pubDate)}</time>
-  <span class="dot">·</span>
-  <span data-i18n="minRead" data-n={readingTime}>约 {readingTime} 分钟</span>
-  {tags.length > 0 && (
+  {showDate && (
     <>
-      <span class="dot">·</span>
-      <span class="tags">
-        {tags.map((tag) => (
-          <a href={path(`/tags/${tag}/`)} class="tag">{tag}</a>
-        ))}
-      </span>
+      <time class="mono" datetime={iso}>{iso}</time>
+      <span class="sep" aria-hidden="true">·</span>
     </>
   )}
-  {authoringMode && <span class="edition-byline">{authoringMode === 'me' ? 'BY LEMONNK' : 'AI EDITION'}</span>}
+  <span data-i18n="minRead" data-n={readingTime}>约 {readingTime} 分钟</span>
+  {tags.map((tag) => (
+    <>
+      <span class="sep" aria-hidden="true">·</span>
+      <a class="tag" href={path(`/tags/${tag}/`)}>{tag}</a>
+    </>
+  ))}
 </p>
 
 <style>
   .post-meta {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
     display: flex;
+    align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.3em;
+    gap: 0.4em;
+    color: var(--ink-3);
+    font-size: 13px;
+    line-height: 1.7;
   }
 
-  .tags {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.45em;
-  }
-
-  .tag + .tag::before {
-    color: var(--color-border);
-    content: '·';
-    margin-right: 0.45em;
+  .sep {
+    opacity: 0.5;
   }
 
   .tag:hover {
-    color: var(--color-accent);
-  }
-
-  .edition-byline {
-    color: var(--color-text-muted);
-    font-family: Georgia, 'Times New Roman', 'Songti SC', 'SimSun', serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: .09em;
-    line-height: 1;
-    margin-left: .45em;
-    padding-top: .18em;
-    white-space: nowrap;
+    color: var(--accent);
   }
 </style>

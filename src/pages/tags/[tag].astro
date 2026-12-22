@@ -1,10 +1,9 @@
 ---
 // [tag].astro — 某个标签下的所有文章
-// URL: /tags/<tag>/
 import Layout from '../../layouts/Layout.astro';
 import PostItem from '../../components/PostItem.astro';
 import { getCollection } from 'astro:content';
-import { readingTime } from '../../utils/reading-time';
+
 
 export async function getStaticPaths() {
   const posts = (await getCollection('posts')).filter((post) => !post.data.draft);
@@ -22,27 +21,39 @@ const posts = (await getCollection('posts'))
 ---
 
 <Layout title={`标签：${tag}`}>
-  <h1><span data-i18n="tag.prefix">标签</span>：{tag}</h1>
-  <ul>
-    {posts.map((post) => (
+  <h1 class="page-title">
+    <span data-i18n="tag.prefix">标签</span>：{tag}
+  </h1>
+  <p class="page-count" data-i18n="archive.count" data-n={posts.length}>{posts.length} 篇</p>
+  <ol class="post-list">
+    {posts.map((post, index) => (
       <PostItem
         slug={post.id}
         title={post.data.title}
         pubDate={post.data.pubDate}
-        readingTime={readingTime(post.body)}
-        tags={post.data.tags}
+        index={index + 1}
       />
     ))}
-  </ul>
+  </ol>
 </Layout>
 
 <style>
-  h1 {
-    font-size: var(--font-size-title);
-    margin: var(--space-md) 0 var(--space-lg);
+  .page-title {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: var(--s8) 0 var(--s4);
   }
 
-  ul {
+  .page-count {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: var(--s6);
+  }
+
+  .post-list {
+    list-style: none;
     padding: 0;
     margin: 0;
   }

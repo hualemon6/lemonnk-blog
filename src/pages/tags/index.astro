@@ -16,37 +16,67 @@ const tags = [...tagCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 ---
 
 <Layout title="标签">
-  <h1 data-i18n="tags.title">标签</h1>
+  <h1 class="page-title" data-i18n="tags.title">标签</h1>
   <ul class="tag-list">
-    {tags.map(([tag, count]) => (
+    {tags.map(([tag, count], index) => (
       <li>
-        <a href={path(`/tags/${tag}/`)}>{tag}</a>
-        <span class="count">({count})</span>
+        <a href={path(`/tags/${tag}/`)}>
+          <span class="tag-no mono">{String(index + 1).padStart(2, '0')}</span>
+          <span class="tag-name">{tag}</span>
+          <span class="tag-count mono" data-i18n="tags.count" data-n={count}>{count} 篇</span>
+        </a>
       </li>
     ))}
   </ul>
 </Layout>
 
 <style>
-  h1 {
-    font-size: var(--font-size-title);
-    margin: var(--space-md) 0 var(--space-lg);
+  .page-title {
+    font-size: clamp(2rem, 6vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: var(--s8) 0 var(--s6);
   }
 
   .tag-list {
     list-style: none;
     padding: 0;
+    margin: 0;
+  }
+
+  .tag-list a {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
+    align-items: baseline;
+    gap: var(--s6);
+    padding: var(--s5) var(--s4);
+    margin: 0 calc(var(--s4) * -1);
+    border-bottom: 1px solid var(--hair);
+    transition: background-color 160ms ease;
   }
 
-  .tag-list li {
-    font-size: var(--font-size-base);
+  .tag-no {
+    font-size: 13px;
+    color: var(--ink-3);
   }
 
-  .count {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+  .tag-name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .tag-count {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .tag-list a:hover {
+    background: var(--panel);
+  }
+
+  .tag-list a:hover .tag-name {
+    color: #fff;
   }
 </style>

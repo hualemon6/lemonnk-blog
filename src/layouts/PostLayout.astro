@@ -1,7 +1,14 @@
 ---
+// PostLayout.astro — 文章页：标题出血到整幅画布，正文收成窄栏
 import Layout from './Layout.astro';
 import PostMeta from '../components/PostMeta.astro';
 import { path } from '../utils/path';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
 
 interface Props {
   title: string;
@@ -10,19 +17,35 @@ interface Props {
   readingTime: number;
   authoringMode?: 'me' | 'ai' | 'dual';
   aiContent?: string;
+  headings?: Heading[];
   prev?: { slug: string; title: string };
   next?: { slug: string; title: string };
 }
 
-const { title, pubDate, tags, readingTime, authoringMode = 'me', aiContent = '', prev, next } = Astro.props;
+const {
+  title,
+  pubDate,
+  tags,
+  readingTime,
+  authoringMode = 'me',
+  aiContent = '',
+  headings = [],
+  prev,
+  next,
+} = Astro.props;
 const hasDualEditions = authoringMode === 'dual';
+const toc = headings.filter((heading) => heading.depth === 2);
 ---
 
-<Layout title={title} bodyClass="page-prose">
+<Layout title={title}>
   <article>
     <header class="post-header">
+      <p class="kicker">
+        <a href={path('/')} data-i18n="article.back">索引</a>
+        {tags.length > 0 && <span class="kicker-tags"> / {tags.join(' · ')}</span>}
+      </p>
       <h1>{title}</h1>
-      <PostMeta pubDate={pubDate} readingTime={readingTime} tags={tags} authoringMode={hasDualEditions ? undefined : authoringMode} />
+      <PostMeta pubDate={pubDate} readingTime={readingTime} tags={[]} />
       {hasDualEditions && (
         <div class="edition-switch" role="tablist" aria-label="Article edition">
           <button class="edition-choice is-active" type="button" role="tab" aria-selected="true" aria-controls="edition-me" data-edition="me">ME</button>
@@ -30,6 +53,22 @@ const hasDualEditions = authoringMode === 'dual';
         </div>
       )}
     </header>
+
+    {toc.length > 1 && (
+      <nav class="toc" aria-label="本文目录">
+        <span class="toc-h" data-i18n="article.toc">本文目录</span>
+        <ol>
+          {toc.map((heading, index) => (
+            <li>
+              <a href={`#${heading.slug}`}>
+                <span class="mono toc-no">{String(index + 1).padStart(2, '0')}</span>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
 
     <div class="post-editions">
       <div id="edition-me" class="prose post-edition" role="tabpanel" data-edition-panel="me">
@@ -64,34 +103,137 @@ const hasDualEditions = authoringMode === 'dual';
           button.classList.toggle('is-active', selected);
           button.setAttribute('aria-selected', String(selected));
         });
-        current.classList.add('is-leaving');
-        window.setTimeout(() => {
-          current.hidden = true;
-          current.classList.remove('is-leaving');
-          incoming.hidden = false;
-          incoming.classList.add('is-entering');
-          window.requestAnimationFrame(() => window.scrollTo({ top: Math.min(scrollY, document.documentElement.scrollHeight - window.innerHeight) }));
-          window.setTimeout(() => incoming.classList.remove('is-entering'), 240);
-        }, 110);
+        current.hidden = true;
+        incoming.hidden = false;
+        window.requestAnimationFrame(() => window.scrollTo({ top: Math.min(scrollY, document.documentElement.scrollHeight - window.innerHeight) }));
       });
     </script>
   )}
 </Layout>
 
 <style>
-  .post-header { margin: var(--space-md) 0 var(--space-lg); }
-  h1 { font-family: var(--font-family-display); font-size: clamp(2.55rem, 6vw, 4.15rem); font-weight: 700; letter-spacing: -.055em; line-height: .98; margin: var(--space-sm) 0; }
-  .edition-switch { border: 1px solid var(--color-border); border-radius: 999px; display: inline-grid; grid-template-columns: repeat(2, 1fr); margin-top: var(--space-sm); overflow: hidden; padding: 2px; position: relative; }
-  .edition-switch::before { background: var(--color-text); border-radius: 999px; content: ''; height: calc(100% - 4px); left: 2px; position: absolute; top: 2px; transition: transform 240ms cubic-bezier(.2,.8,.2,1); width: calc(50% - 2px); }
-  .edition-switch:has([data-edition='ai'].is-active)::before { transform: translateX(100%); }
-  .edition-choice { background: transparent; border: 0; color: var(--color-text-muted); cursor: pointer; font: 700 10px/1 inherit; letter-spacing: .065em; min-width: 52px; padding: 7px 11px; position: relative; transition: color 180ms ease; z-index: 1; }
-  .edition-choice.is-active { color: var(--color-prose-bg); }
-  .edition-choice:focus-visible { outline-offset: -3px; }
-  .post-edition.is-entering { animation: edition-in 220ms cubic-bezier(.2,.8,.2,1) both; }
-  .post-edition.is-leaving { animation: edition-out 110ms ease both; }
-  .edition-empty { color: var(--color-text-muted); font-style: italic; margin-top: var(--space-md); }
-  @keyframes edition-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes edition-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-4px); } }
-  .post-nav { border-top: 1px solid var(--color-border); display: flex; font-size: var(--font-size-small); gap: var(--space-sm); justify-content: space-between; margin-top: var(--space-lg); padding-top: var(--space-md); }
-  .nav-link { color: var(--color-text-muted); max-width: 45%; }
+  .post-header {
+    margin: var(--s8) 0 var(--s7);
+  }
+
+  .kicker {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: var(--s6);
+  }
+
+  .kicker a:hover {
+    color: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 6.2vw, 4.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    margin: 0 0 var(--s6);
+    text-wrap: balance;
+    max-width: 22ch;
+  }
+
+  .edition-switch {
+    display: inline-flex;
+    margin-top: var(--s5);
+    border: 1px solid var(--hair);
+  }
+
+  .edition-choice {
+    background: transparent;
+    border: 0;
+    color: var(--ink-3);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 5px 14px;
+    transition: color 150ms ease;
+  }
+
+  .edition-choice + .edition-choice {
+    border-left: 1px solid var(--hair);
+  }
+
+  .edition-choice.is-active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* 目录横排在标题和正文之间 */
+  .toc {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--s3) var(--s5);
+    padding: var(--s5) 0;
+    margin-bottom: var(--s8);
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    font-size: 13px;
+  }
+
+  .toc-h {
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+    font-size: 12px;
+  }
+
+  .toc ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3) var(--s5);
+    padding: 0;
+  }
+
+  .toc a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s3);
+    color: var(--ink-2);
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+  }
+
+  .toc-no {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .post-nav {
+    border-top: 1px solid var(--hair);
+    display: flex;
+    font-size: 13px;
+    gap: var(--s5);
+    justify-content: space-between;
+    margin-top: var(--s9);
+    padding-top: var(--s5);
+  }
+
+  .nav-link {
+    color: var(--ink-3);
+    max-width: 45%;
+  }
+
+  .nav-link:hover {
+    color: var(--accent);
+  }
+
+  .edition-empty {
+    color: var(--ink-3);
+    font-style: italic;
+    margin-top: var(--s6);
+  }
+
+  @media (max-width: 760px) {
+    h1 {
+      max-width: 100%;
+    }
+  }
 </style>

@@ -1,5 +1,5 @@
 ---
-// Layout.astro — 全站通用外壳：head、导航、内容区、页脚
+// Layout.astro — 全站外壳：head、浮动导航、画布、页脚
 import Header from '../components/Header.astro';
 import { site } from '../config/site';
 import { path } from '../utils/path';
@@ -22,12 +22,9 @@ const { title = site.title, bodyClass } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={path('/favicon.svg')} />
     <title>{title}</title>
-    <!-- 防闪烁：页面渲染前先恢复主题和语言，避免黑白模式闪一下 -->
     <script is:inline>
       (function () {
         try {
-          var theme = localStorage.getItem('theme');
-          if (theme) document.documentElement.dataset.theme = theme;
           var lang = localStorage.getItem('lang');
           if (lang === 'en') document.documentElement.lang = 'en';
         } catch (e) {}
@@ -40,7 +37,12 @@ const { title = site.title, bodyClass } = Astro.props;
       <slot />
     </main>
     <footer class="footer">
-      <p>© {new Date().getFullYear()} {site.name}</p>
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <span class="footer-links">
+        <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={site.leetcode} target="_blank" rel="noopener noreferrer">LeetCode</a>
+        <a href={path('/about/')} data-i18n="nav.about">关于</a>
+      </span>
     </footer>
     <script>
       import '../utils/client';
@@ -50,17 +52,36 @@ const { title = site.title, bodyClass } = Astro.props;
 
 <style>
   .container {
-    max-width: var(--page-width);
+    max-width: var(--canvas);
     margin: 0 auto;
-    padding: 0 var(--space-sm);
-    min-height: 70vh;
+    padding: 132px var(--gutter) var(--s10);
   }
 
   .footer {
-    max-width: var(--page-width);
-    margin: var(--space-lg) auto 0;
-    padding: var(--space-md) var(--space-sm) var(--space-lg);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
+    max-width: var(--canvas);
+    margin: 0 auto;
+    padding: var(--s5) var(--gutter) var(--s6);
+    border-top: 1px solid var(--hair);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s5);
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: var(--s5);
+  }
+
+  .footer-links a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 760px) {
+    .container {
+      padding-top: 104px;
+    }
   }
 </style>
