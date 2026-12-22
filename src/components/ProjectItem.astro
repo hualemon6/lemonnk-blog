@@ -1,4 +1,5 @@
 ---
+// ProjectItem.astro — 项目展柜文字与关键指标面板（配合右侧实时交互 Canvas 实验室画布同步切换）
 import type { Project } from '../config/projects';
 
 interface Props {
@@ -8,12 +9,192 @@ interface Props {
 
 const { project, index } = Astro.props;
 const sequence = String(index + 1).padStart(2, '0');
+const enStartsVerb = /^[a-z]/.test(project.narrative.trim());
+
+// 针对现有 4 个项目提炼精炼技术指标胶囊；若后续通过 Studio 新增项目也能优雅回退
+const META_MAP: Record<string, { domain: string; specs: string[] }> = {
+  'open-vocab-det': {
+    domain: 'OPEN-VOCABULARY VISION',
+    specs: ['CLIP + Grounding DINO', 'COCO 48.61 → 49.64 AP', 'Training-Free'],
+  },
+  'nju-rule-rag': {
+    domain: 'RETRIEVAL-AUGMENTED QA',
+    specs: ['3,441 Chunks', 'BGE-M3 + Qwen3', '1.76s Latency'],
+  },
+  'cifar-10-cnn': {
+    domain: 'DEEP RESIDUAL ABLATION',
+    specs: ['PyTorch', '63% → 90%+ Acc', 'ResNet Skip-Flow'],
+  },
+  'online-quiz': {
+    domain: 'LOCAL-FIRST WORKSPACE',
+    specs: ['Digital System Design', 'LocalStorage', 'PDF Export'],
+  },
+};
+
+const meta = META_MAP[project.id] ?? {
+  domain: 'ENGINEERING & RESEARCH',
+  specs: [project.id],
+};
 ---
 
-<article class:list={{ 'project-panel': true, 'is-active': index === 0 }} data-project-panel data-project-index={index} aria-hidden={index === 0 ? 'false' : 'true'}>
-  <p class="project-number mono" aria-hidden="true">{sequence}</p>
-  <div class="project-copy">
-    <h2>{project.url ? <a href={project.url} target="_blank" rel="noopener noreferrer">{project.name}</a> : project.name}</h2>
-    <p class="project-narrative">{project.narrative}</p>
+<article
+  class:list={{ 'project-panel': true, 'is-active': index === 0 }}
+  data-project-panel
+  data-project-index={index}
+  aria-hidden={index === 0 ? 'false' : 'true'}
+>
+  <div class="panel-kicker mono">
+    <span class="seq">{sequence}</span>
+    <span class="sep">/</span>
+    <span class="domain">{meta.domain}</span>
   </div>
+
+  <h2 class="project-heading serif">
+    {project.url ? (
+      <a href={project.url} target="_blank" rel="noopener noreferrer">
+        {project.name}
+      </a>
+    ) : (
+      project.name
+    )}
+  </h2>
+
+  <div class="spec-chips mono">
+    {meta.specs.map((spec) => (
+      <span class="spec-chip">{spec}</span>
+    ))}
+  </div>
+
+  <p class="project-narrative lang-zh">{project.narrativeZh || project.narrative}</p>
+  <p class="project-narrative lang-en">
+    {enStartsVerb ? (
+      <>
+        <strong class="lead-name">{project.name}</strong> {project.narrative}
+      </>
+    ) : (
+      project.narrative
+    )}
+  </p>
+
+  {project.url && (
+    <div class="panel-foot">
+      <a
+        href={project.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="repo-btn mono"
+        data-i18n="projects.repo"
+      >
+        查看源码 ↗
+      </a>
+    </div>
+  )}
 </article>
+
+<style>
+  .panel-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    margin-bottom: var(--s4);
+  }
+
+  .seq {
+    color: var(--beacon);
+  }
+
+  .sep {
+    opacity: 0.4;
+  }
+
+  .project-heading {
+    font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin: 0 0 var(--s5);
+    color: var(--ink);
+  }
+
+  .project-heading a {
+    transition: opacity 200ms ease;
+  }
+
+  .project-heading a:hover {
+    opacity: 0.76;
+  }
+
+  .spec-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: var(--s5);
+  }
+
+  .spec-chip {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: var(--ink-2);
+  }
+
+  .project-narrative {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--ink-2);
+    max-width: 50ch;
+    margin: 0;
+  }
+
+  .lead-name {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .lang-en {
+    display: none;
+  }
+
+  :global(:root[data-lang='en']) .lang-zh {
+    display: none;
+  }
+
+  :global(:root[data-lang='en']) .lang-en {
+    display: block;
+  }
+
+  .panel-foot {
+    margin-top: var(--s6);
+  }
+
+  .repo-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hair-strong);
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    transition:
+      background-color 200ms var(--ease-out),
+      border-color 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+
+  .repo-btn:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+    transform: translateY(-1px);
+  }
+</style>

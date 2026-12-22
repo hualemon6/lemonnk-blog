@@ -1,35 +1,73 @@
 ---
-// index.astro — 首页：全幅首屏 + 文章索引
+// index.astro — 首页：纯粹微粒流体艺术场 + Hello, world. 光学键入雕塑 + 聚光灯文章索引
 import Layout from '../layouts/Layout.astro';
+import LatentField from '../components/LatentField.astro';
 import PostItem from '../components/PostItem.astro';
 import { getCollection } from 'astro:content';
-import { path } from '../utils/path';
+import { readingTime } from '../utils/reading-time';
 
 const posts = (await getCollection('posts'))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// 逐字拆解 Hello, world. 赋予「world」人文斜体与自然停顿节奏
+const glyphs = [
+  { char: 'H', italic: false, delay: 95 },
+  { char: 'e', italic: false, delay: 75 },
+  { char: 'l', italic: false, delay: 70 },
+  { char: 'l', italic: false, delay: 80 },
+  { char: 'o', italic: false, delay: 90 },
+  { char: ',', italic: false, delay: 320 },
+  { char: '\u00A0', italic: false, delay: 75 },
+  { char: 'w', italic: true, delay: 95 },
+  { char: 'o', italic: true, delay: 80 },
+  { char: 'r', italic: true, delay: 75 },
+  { char: 'l', italic: true, delay: 75 },
+  { char: 'd', italic: true, delay: 110 },
+  { char: '.', italic: false, delay: 0, beacon: true },
+];
 ---
 
 <Layout>
+  <!-- 第一幕：纯粹留白 + 微粒流体场 + Hello, world. 光学键入装置 -->
   <section class="hero">
-    <img class="hero-art" src={path('/images/hero.png')} alt="" fetchpriority="high" />
-    <div class="hero-scrim" aria-hidden="true"></div>
+    <LatentField />
 
-    <div class="hero-content">
-      <h1 class="hero-title">LemonNK<span class="dot" aria-hidden="true">.</span></h1>
-      <p class="hero-sub" data-i18n="home.intro">
-        南京大学智能科学与技术学院在读。写机器学习，也写日常。
-      </p>
+    <div class="hero-stage">
+      <h1
+        class="hello-sculpture serif"
+        data-hello
+        aria-label="Hello, world."
+        title="点击重播"
+      >
+        <span class="hello-stream" aria-hidden="true">
+          {glyphs.map((g) => (
+            <span
+              class:list={{
+                glyph: true,
+                'is-italic': g.italic,
+                'is-beacon': !!g.beacon,
+              }}
+              data-glyph
+              data-delay={g.delay}
+            >{g.char}</span>
+          ))}
+          <span class="optical-caret" data-caret></span>
+        </span>
+      </h1>
     </div>
 
-    <span class="hero-hint mono" aria-hidden="true">SCROLL ↓</span>
+    <a href="#writing" class="scroll-filament" aria-label="向下阅读文章">
+      <span></span>
+    </a>
   </section>
 
-  <section class="index" aria-labelledby="index-heading">
-    <h2 class="index-head" id="index-heading">
-      <span data-i18n="home.index">索引</span>
-      <span class="mono">{String(posts.length).padStart(2, '0')}</span>
-    </h2>
+  <!-- 第二幕：纯粹文章索引（悬停聚光灯消隐交互） -->
+  <section class="index" id="writing" aria-labelledby="index-heading">
+    <div class="index-head mono">
+      <h2 class="index-label" id="index-heading" data-i18n="home.index">文章</h2>
+      <span class="index-count">{String(posts.length).padStart(2, '0')}</span>
+    </div>
 
     <ol class="index-list">
       {posts.map((post, i) => (
@@ -38,6 +76,7 @@ const posts = (await getCollection('posts'))
           title={post.data.title}
           pubDate={post.data.pubDate}
           index={i + 1}
+          readingTime={readingTime(post.body)}
         />
       ))}
     </ol>
@@ -47,88 +86,152 @@ const posts = (await getCollection('posts'))
 <style>
   .hero {
     position: relative;
-    margin: -132px calc(var(--gutter) * -1) var(--s9);
+    width: 100vw;
+    margin-top: -132px;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    margin-bottom: var(--s9);
     height: 100svh;
-    min-height: 620px;
-    max-height: 1040px;
+    min-height: 560px;
+    max-height: 1080px;
+    display: grid;
+    place-items: center;
     overflow: hidden;
   }
 
-  .hero-art {
+  .hero-stage {
+    position: relative;
+    z-index: 2;
+    padding: 0 var(--gutter);
+    text-align: center;
+  }
+
+  .hello-sculpture {
+    font-size: clamp(3.4rem, 9.2vw, 7.6rem);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .hello-stream {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  /* 未敲击前处于失焦隐匿态，敲击瞬间由模糊微光凝结为锐利字形 */
+  .glyph {
+    display: none;
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(8px);
+  }
+
+  .glyph.is-typed {
+    display: inline-block;
+    animation: glyph-crystallize 420ms var(--ease-out) forwards;
+  }
+
+  .glyph.is-italic {
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .glyph.is-beacon {
+    color: var(--beacon);
+  }
+
+  @keyframes glyph-crystallize {
+    0% {
+      opacity: 0;
+      filter: blur(7px);
+      transform: translateY(7px);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+  }
+
+  /* 光学呼吸游标细束 */
+  .optical-caret {
+    display: inline-block;
+    width: 2px;
+    height: 0.78em;
+    margin-left: 0.08em;
+    background: var(--beacon);
+    box-shadow: 0 0 14px var(--beacon);
+    transform: translateY(0.06em);
+    animation: caret-breathe 1.25s ease-in-out infinite;
+  }
+
+  .optical-caret.is-typing {
+    animation: none;
+    opacity: 1;
+  }
+
+  @keyframes caret-breathe {
+    0%, 100% { opacity: 0.95; }
+    50% { opacity: 0.15; }
+  }
+
+  /* 底部极细呼吸光丝，取代喧宾夺主的按钮与文字 */
+  .scroll-filament {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    animation: drift 70s ease-in-out infinite alternate;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    padding: 8px 16px;
   }
 
-  @keyframes drift {
-    from { transform: scale(1); }
-    to { transform: scale(1.07); }
+  .scroll-filament span {
+    display: block;
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(180deg, var(--ink-3), transparent);
+    animation: filament-pulse 2.6s var(--ease-out) infinite;
   }
 
-  .hero-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to bottom,
-      rgba(18, 16, 14, 0.55) 0%,
-      rgba(18, 16, 14, 0.05) 35%,
-      rgba(18, 16, 14, 0.35) 70%,
-      var(--bg) 100%
-    );
+  @keyframes filament-pulse {
+    0%, 100% {
+      opacity: 0.28;
+      transform: scaleY(0.8);
+      transform-origin: 50% 0;
+    }
+    50% {
+      opacity: 0.9;
+      transform: scaleY(1);
+      transform-origin: 50% 0;
+    }
   }
 
-  .hero-content {
-    position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: var(--s9);
-  }
-
-  .hero-title {
-    font-size: clamp(3rem, 9vw, 6.5rem);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1;
-    margin: 0 0 var(--s5);
-    color: #fff;
-    text-shadow: 0 2px 40px rgba(0, 0, 0, 0.45);
-  }
-
-  .hero-title .dot {
-    color: var(--accent);
-    text-shadow: var(--glow);
-  }
-
-  .hero-sub {
-    font-size: 15px;
-    line-height: 1.9;
-    color: var(--ink-2);
-    max-width: 34ch;
-  }
-
-  .hero-hint {
-    position: absolute;
-    right: var(--gutter);
-    bottom: var(--s9);
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--ink-3);
+  /* 文章索引区 */
+  .index {
+    max-width: 860px;
+    margin: 0 auto;
+    scroll-margin-top: 96px;
   }
 
   .index-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--s5);
     padding-bottom: var(--s5);
     border-bottom: 1px solid var(--hair);
-    font-size: 12px;
-    font-weight: 400;
-    letter-spacing: 0.2em;
+    font-size: 11.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     color: var(--ink-3);
+  }
+
+  .index-label {
+    font-size: inherit;
+    font-weight: 400;
   }
 
   .index-list {
@@ -137,24 +240,99 @@ const posts = (await getCollection('posts'))
     margin: 0;
   }
 
+  /* 聚光灯交互：鼠标移入列表时，非当前悬停行柔和退隐，聚焦当前阅读项 */
+  @media (hover: hover) {
+    .index-list:hover :global(.row-link) {
+      opacity: 0.34;
+    }
+    .index-list :global(.row-link:hover) {
+      opacity: 1;
+    }
+  }
+
   @media (max-width: 760px) {
     .hero {
-      margin-top: -104px;
-      min-height: 560px;
-    }
-
-    .hero-content {
-      bottom: var(--s8);
-    }
-
-    .hero-hint {
-      display: none;
+      margin-top: -108px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-art {
+    .glyph {
+      display: inline-block;
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
+    .optical-caret,
+    .scroll-filament span {
       animation: none;
     }
   }
 </style>
+
+<script>
+  const hello = document.querySelector<HTMLElement>('[data-hello]');
+  if (hello) {
+    const glyphs = Array.from(hello.querySelectorAll<HTMLElement>('[data-glyph]'));
+    const caret = hello.querySelector<HTMLElement>('[data-caret]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+    let running = false;
+
+    const emitPulse = (el: HTMLElement, accent = false) => {
+      const heroRect = hello.closest('.hero')?.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (!heroRect) return;
+      window.dispatchEvent(
+        new CustomEvent('keystroke-pulse', {
+          detail: {
+            x: r.left - heroRect.left + r.width * 0.5,
+            y: r.top - heroRect.top + r.height * 0.55,
+            accent,
+          },
+        })
+      );
+    };
+
+    const playTyping = () => {
+      if (reducedMotion) {
+        glyphs.forEach((g) => g.classList.add('is-typed'));
+        return;
+      }
+      if (running) {
+        window.clearTimeout(timer);
+      }
+      running = true;
+      glyphs.forEach((g) => g.classList.remove('is-typed'));
+      caret?.classList.add('is-typing');
+
+      let idx = 0;
+      const nextChar = () => {
+        if (idx >= glyphs.length) {
+          caret?.classList.remove('is-typing');
+          running = false;
+          return;
+        }
+        const g = glyphs[idx];
+        g.classList.add('is-typed');
+        const isLast = idx === glyphs.length - 1;
+        if (g.textContent?.trim()) {
+          emitPulse(g, isLast);
+        }
+        const delay = Number(g.dataset.delay ?? 80) + Math.random() * 24;
+        idx += 1;
+        if (idx < glyphs.length) {
+          timer = window.setTimeout(nextChar, delay);
+        } else {
+          caret?.classList.remove('is-typing');
+          running = false;
+        }
+      };
+
+      timer = window.setTimeout(nextChar, 360);
+    };
+
+    hello.addEventListener('click', playTyping);
+    playTyping();
+  }
+</script>

@@ -1,26 +1,26 @@
 ---
-// PostMeta.astro — 「日期 · 阅读时长 · 标签」一行
+// PostMeta.astro — 极简元信息行：日期 · 阅读时长 · 标签
 import { path } from '../utils/path';
 
 interface Props {
   pubDate: Date;
   readingTime: number;
-  tags: string[];
+  tags?: string[];
   showDate?: boolean;
 }
 
-const { pubDate, readingTime, tags, showDate = true } = Astro.props;
+const { pubDate, readingTime, tags = [], showDate = true } = Astro.props;
 const iso = pubDate.toISOString().slice(0, 10);
 ---
 
-<p class="post-meta">
+<p class="post-meta mono">
   {showDate && (
     <>
-      <time class="mono" datetime={iso}>{iso}</time>
+      <time datetime={iso}>{iso.replace(/-/g, '.')}</time>
       <span class="sep" aria-hidden="true">·</span>
     </>
   )}
-  <span data-i18n="minRead" data-n={readingTime}>约 {readingTime} 分钟</span>
+  <span data-i18n="minRead" data-n={readingTime}>{readingTime} 分钟</span>
   {tags.map((tag) => (
     <>
       <span class="sep" aria-hidden="true">·</span>
@@ -34,17 +34,22 @@ const iso = pubDate.toISOString().slice(0, 10);
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 0.4em;
+    gap: 8px;
     color: var(--ink-3);
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
   }
 
   .sep {
-    opacity: 0.5;
+    opacity: 0.4;
+  }
+
+  .tag {
+    transition: color 180ms ease;
   }
 
   .tag:hover {
-    color: var(--accent);
+    color: var(--ink);
   }
 </style>

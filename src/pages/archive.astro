@@ -1,8 +1,9 @@
 ---
+// archive.astro — 保留极简归档直达路由（已从主导航撤下）
 import Layout from '../layouts/Layout.astro';
 import PostItem from '../components/PostItem.astro';
 import { getCollection } from 'astro:content';
-
+import { readingTime } from '../utils/reading-time';
 
 const posts = (await getCollection('posts'))
   .filter((post) => !post.data.draft)
@@ -18,13 +19,12 @@ const years = [...postsByYear.entries()].sort(([firstYear], [secondYear]) => sec
 ---
 
 <Layout title="归档">
-  <h1 class="page-title" data-i18n="archive.title">归档</h1>
-  <div class="archive">
+  <div class="archive reveal">
     {years.map(([year, yearPosts]) => (
       <section class="archive-year" aria-labelledby={`archive-year-${year}`}>
-        <h2 id={`archive-year-${year}`} class="year-head">
-          <span class="mono">{year}</span>
-          <span class="year-count" data-i18n="archive.count" data-n={yearPosts.length}>{yearPosts.length} 篇</span>
+        <h2 id={`archive-year-${year}`} class="year-head mono">
+          <span>{year}</span>
+          <span data-i18n="archive.count" data-n={yearPosts.length}>{yearPosts.length} 篇</span>
         </h2>
         <ol class="year-list">
           {yearPosts.map((post, index) => (
@@ -33,6 +33,7 @@ const years = [...postsByYear.entries()].sort(([firstYear], [secondYear]) => sec
               title={post.data.title}
               pubDate={post.data.pubDate}
               index={index + 1}
+              readingTime={readingTime(post.body)}
             />
           ))}
         </ol>
@@ -42,12 +43,9 @@ const years = [...postsByYear.entries()].sort(([firstYear], [secondYear]) => sec
 </Layout>
 
 <style>
-  .page-title {
-    font-size: clamp(2rem, 6vw, 4rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    margin: var(--s8) 0 var(--s6);
+  .archive {
+    max-width: 860px;
+    margin: 0 auto;
   }
 
   .archive-year + .archive-year {
@@ -56,19 +54,13 @@ const years = [...postsByYear.entries()].sort(([firstYear], [secondYear]) => sec
 
   .year-head {
     display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    gap: var(--s5);
     padding-bottom: var(--s4);
-    margin-bottom: var(--s5);
     border-bottom: 1px solid var(--hair);
-    font-size: 15px;
+    font-size: 12px;
     font-weight: 400;
+    letter-spacing: 0.12em;
     color: var(--ink-3);
-  }
-
-  .year-count {
-    font-size: 13px;
   }
 
   .year-list {

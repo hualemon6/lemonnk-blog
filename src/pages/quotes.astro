@@ -1,5 +1,5 @@
 ---
-// quotes.astro — 语录页：一次只展示一条，滚轮 / 方向键 / 滑动切换
+// quotes.astro — 保留极简语录直达路由（已从主导航撤下）
 import Layout from '../layouts/Layout.astro';
 import quotes from '../data/quotes.json';
 
@@ -8,13 +8,11 @@ const total = quotes.length;
 ---
 
 <Layout title="语录" bodyClass="page-quotes">
-  <section class="quotes" data-quotes role="region" aria-roledescription="carousel" aria-labelledby="quotes-title">
+  <section class="quotes reveal" data-quotes role="region" aria-roledescription="carousel" aria-labelledby="quotes-title">
     <h1 id="quotes-title" class="visually-hidden" data-i18n="quotes.title">语录</h1>
     <p class="visually-hidden" aria-live="polite" data-live></p>
 
     <div class="quotes-inner">
-      <p class="quotes-kicker" data-i18n="quotes.wordmark">QUOTES</p>
-
       <div class="quote-track">
         {quotes.map((quote, index) => (
           <figure
@@ -23,22 +21,19 @@ const total = quotes.length;
             data-active={index === 0 ? 'true' : 'false'}
             aria-hidden={index === 0 ? 'false' : 'true'}
           >
-            <blockquote class="quote-text" data-quote-text>{quote.text}</blockquote>
+            <blockquote class="quote-text serif" data-quote-text>{quote.text}</blockquote>
             {(quote.author || quote.source) && (
-              <figcaption class="quote-author">
-                <span class="quote-dash" aria-hidden="true">—</span>
-                {quote.author}{quote.source ? ` ${quote.source}` : ''}
+              <figcaption class="quote-author mono">
+                — {quote.author}{quote.source ? ` ${quote.source}` : ''}
               </figcaption>
             )}
           </figure>
         ))}
       </div>
 
-      <div class="quotes-foot">
-        <span class="quotes-count mono" aria-hidden="true">
-          <span data-current>{pad(1)}</span><span class="quotes-sep">/</span>{pad(total)}
-        </span>
-        <span class="quotes-hint" data-i18n="quotes.hint">滚动切换</span>
+      <div class="quotes-foot mono">
+        <span><span data-current>{pad(1)}</span> / {pad(total)}</span>
+        <span data-i18n="quotes.hint">滚动切换</span>
       </div>
     </div>
   </section>
@@ -46,168 +41,100 @@ const total = quotes.length;
 
 <style>
   .quotes {
+    max-width: 820px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
-    min-height: 74vh;
-    padding: var(--s8) 0;
+    min-height: 68vh;
   }
 
   .quotes-inner {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     width: 100%;
-  }
-
-  .quotes-kicker {
-    color: var(--ink-3);
-    font-size: 12px;
-    letter-spacing: 0.3em;
-    margin-bottom: var(--s8);
   }
 
   .quote-track {
     display: grid;
-    width: 100%;
   }
 
   .quote-slide {
-    display: flex;
-    flex-direction: column;
     grid-area: 1 / 1;
-    justify-content: center;
-    margin: 0;
-    pointer-events: none;
-    position: relative;
     visibility: hidden;
+    pointer-events: none;
   }
 
   .quote-slide[data-active='true'] {
-    animation: quote-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    pointer-events: auto;
     visibility: visible;
-  }
-
-  @keyframes quote-in {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    pointer-events: auto;
+    animation: fade-up 320ms var(--ease-out) both;
   }
 
   .quote-text {
-    font-size: clamp(1.6rem, 4.6vw, 3.2rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.35;
-    margin: 0;
-    max-width: 24ch;
+    font-size: clamp(1.7rem, 4vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.48;
     color: var(--ink);
-    text-wrap: balance;
+    max-width: 24ch;
   }
 
   .quote-author {
-    color: var(--ink-3);
-    font-size: 13px;
-    letter-spacing: 0.02em;
     margin-top: var(--s6);
-  }
-
-  .quote-dash {
-    margin-right: 0.35em;
-    color: var(--accent);
+    font-size: 12.5px;
+    color: var(--ink-3);
   }
 
   .quotes-foot {
-    align-items: center;
-    color: var(--ink-3);
     display: flex;
-    font-size: 13px;
     justify-content: space-between;
     margin-top: var(--s8);
     padding-top: var(--s5);
     border-top: 1px solid var(--hair);
-  }
-
-  .quotes-sep {
-    margin: 0 0.45em;
-    opacity: 0.5;
-  }
-
-  @media (max-width: 600px) {
-    .quote-text {
-      max-width: 100%;
-    }
+    font-size: 12px;
+    color: var(--ink-3);
   }
 </style>
 
 <script>
-  const stage = document.querySelector('[data-quotes]');
+  const stage = document.querySelector<HTMLElement>('[data-quotes]');
   if (stage) {
-    const slides = Array.from(stage.querySelectorAll('[data-quote]'));
-    const currentLabel = stage.querySelector('[data-current]');
-    const live = stage.querySelector('[data-live]');
+    const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-quote]'));
+    const currentLabel = stage.querySelector<HTMLElement>('[data-current]');
+    const live = stage.querySelector<HTMLElement>('[data-live]');
     const total = slides.length;
-    let index = slides.findIndex((slide) => slide.getAttribute('data-active') === 'true');
-    if (index < 0) {
-      index = 0;
-      slides[0]?.setAttribute('data-active', 'true');
-      slides[0]?.setAttribute('aria-hidden', 'false');
-    }
+    let index = 0;
     let locked = false;
     let accumulator = 0;
-    const THRESHOLD = 50;
-    const COOLDOWN = 560;
-    const pad = (n) => String(n + 1).padStart(2, '0');
 
-    const activate = (next) => {
+    const activate = (next: number) => {
       if (next === index || next < 0 || next >= total) return;
       slides[index].setAttribute('data-active', 'false');
       slides[index].setAttribute('aria-hidden', 'true');
       index = next;
       slides[index].setAttribute('data-active', 'true');
       slides[index].setAttribute('aria-hidden', 'false');
-      if (currentLabel) currentLabel.textContent = pad(index);
-      if (live) {
-        const text = slides[index].querySelector('[data-quote-text]');
-        live.textContent = text ? text.textContent : '';
-      }
+      if (currentLabel) currentLabel.textContent = String(index + 1).padStart(2, '0');
+      if (live) live.textContent = slides[index].querySelector('[data-quote-text]')?.textContent ?? '';
     };
 
-    const step = (direction) => {
+    const step = (dir: number) => {
       if (locked) return;
-      activate((index + direction + total) % total);
+      activate((index + dir + total) % total);
       accumulator = 0;
       locked = true;
-      window.setTimeout(() => {
-        locked = false;
-      }, COOLDOWN);
+      window.setTimeout(() => { locked = false; }, 480);
     };
 
-    stage.addEventListener('wheel', (event) => {
-      if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-      event.preventDefault();
+    stage.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      e.preventDefault();
       if (locked) return;
-      accumulator += event.deltaY;
-      if (Math.abs(accumulator) < THRESHOLD) return;
+      accumulator += e.deltaY;
+      if (Math.abs(accumulator) < 48) return;
       step(accumulator > 0 ? 1 : -1);
     }, { passive: false });
 
-    let touchStartY = 0;
-    stage.addEventListener('touchstart', (event) => {
-      touchStartY = event.touches[0].clientY;
-    }, { passive: true });
-    stage.addEventListener('touchend', (event) => {
-      const delta = touchStartY - event.changedTouches[0].clientY;
-      if (Math.abs(delta) > 40) step(delta > 0 ? 1 : -1);
-    }, { passive: true });
-
-    window.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
-        event.preventDefault();
-        step(1);
-      } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft' || event.key === 'PageUp') {
-        event.preventDefault();
-        step(-1);
-      }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     });
   }
 </script>

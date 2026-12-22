@@ -1,38 +1,87 @@
 ---
-// Header.astro — 浮动胶囊导航 + 液态玻璃滑动高亮
-// 导航只保留「索引 / 关于」，归档、语录、项目从首屏撤下，页面本身保留
+// Header.astro — 全胶囊液态光学玻璃导航
+// 仅保留：LemonNK | 索引 · 项目 · 关于 | 明暗 · EN · GitHub
+// 液态玻璃水滴（含弹簧速度拉伸物理形变 + 菲涅尔边缘高光 + 实时焦散折射）贯穿胶囊内每一个交互项。
 import { site } from '../config/site';
 import { path } from '../utils/path';
 
 const links = [
-  { href: '/', label: '索引', key: 'nav.writing' },
+  { href: '/', label: '主页', key: 'nav.writing' },
+  { href: '/projects/', label: '项目', key: 'nav.projects' },
   { href: '/about/', label: '关于', key: 'nav.about' },
 ];
 
 const { pathname } = Astro.url;
-const current = pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '');
+const rawCurrent = pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const current = rawCurrent.endsWith('/') ? rawCurrent : `${rawCurrent}/`;
+
+function isLinkActive(href: string) {
+  if (href === '/') {
+    return current === '/' || current.startsWith('/posts/') || current.startsWith('/tags/');
+  }
+  return current.startsWith(href);
+}
 ---
 
 <header class="site-header">
-  <div class="pill">
-    <a href={path('/')} class="brand">{site.name}</a>
+  <!-- 光学微折射 SVG 滤镜 -->
+  <svg class="liquid-svg-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="liquid-refract" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" result="wave" />
+        <feDisplacementMap in="SourceGraphic" in2="wave" scale="4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="pill" data-dock>
+    <!-- 贯穿整颗胶囊的弹簧液态玻璃水滴透镜 -->
+    <span class="liquid-lens" data-liquid-lens aria-hidden="true"></span>
+
+    <a href={path('/')} class="dock-item brand" data-dock-item aria-label={site.name}>
+      {site.name}
+    </a>
+
     <span class="divider" aria-hidden="true"></span>
-    <nav class="site-nav" aria-label="主导航" data-nav>
-      <span class="nav-glass" aria-hidden="true"></span>
+
+    <nav class="site-nav" aria-label="主导航">
       {links.map((link) => (
         <a
           href={path(link.href)}
           data-i18n={link.key}
-          class:list={{ active: current === link.href }}
+          data-dock-item
+          class:list={{ 'dock-item': true, active: isLinkActive(link.href) }}
         >
           {link.label}
         </a>
       ))}
     </nav>
+
     <span class="divider" aria-hidden="true"></span>
+
     <div class="header-actions">
       <button
-        class="lang-btn"
+        class="dock-item icon-item theme-btn"
+        data-dock-item
+        data-action="theme"
+        type="button"
+        title="切换明暗"
+        aria-label="切换明暗"
+        data-i18n-title="toggle.theme"
+        data-i18n-aria="toggle.theme"
+      >
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2.8v2M12 19.2v2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M2.8 12h2M19.2 12h2M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.2 14.4A8.2 8.2 0 0 1 9.6 3.8a8.2 8.2 0 1 0 10.6 10.6Z"></path>
+        </svg>
+      </button>
+
+      <button
+        class="dock-item icon-item lang-btn mono"
+        data-dock-item
         data-action="lang"
         type="button"
         title="切换语言"
@@ -40,14 +89,30 @@ const current = pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), ''
         data-i18n-title="toggle.language"
         data-i18n-aria="toggle.language"
       >EN</button>
-      <a class="gh" href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" /></svg>
+
+      <a
+        class="dock-item icon-item gh"
+        data-dock-item
+        href={site.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub"
+        title="GitHub"
+      >
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+        </svg>
       </a>
     </div>
   </div>
 </header>
 
 <style>
+  .liquid-svg-defs {
+    position: absolute;
+    pointer-events: none;
+  }
+
   .site-header {
     position: fixed;
     top: 22px;
@@ -55,175 +120,308 @@ const current = pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), ''
     right: 0;
     display: flex;
     justify-content: center;
-    padding: 0 var(--gutter);
-    z-index: 50;
+    padding: 0 14px;
+    z-index: 80;
     pointer-events: none;
   }
 
   .pill {
+    position: relative;
     pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: var(--s5);
-    padding: 8px 16px;
-    border-radius: 999px;
-    background: rgba(30, 25, 21, 0.5);
-    border: 1px solid rgba(240, 233, 220, 0.12);
-    backdrop-filter: blur(20px) saturate(1.3);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    gap: 6px;
+    padding: 5px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--dock-bg);
+    border: 1px solid var(--dock-border);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    box-shadow:
+      0 14px 40px -10px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+    transition:
+      background-color 280ms var(--ease-out),
+      border-color 280ms var(--ease-out);
+  }
+
+  :global(:root[data-theme='light']) .pill {
+    box-shadow:
+      0 12px 32px -10px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+  }
+
+  /* 液态光学玻璃滑块：多层菲涅尔折射边 + 动态焦散高光 */
+  .liquid-lens {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    width: 0;
+    opacity: 0;
+    border-radius: var(--radius-pill);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, width;
+    transform-origin: center center;
+    background:
+      radial-gradient(
+        circle at var(--lx, 50%) var(--ly, 25%),
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.08) 58%,
+        rgba(255, 255, 255, 0.03) 100%
+      );
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+      inset 0 -1.5px 2px rgba(255, 255, 255, 0.1),
+      inset 1px 0 2px rgba(200, 230, 255, 0.14),
+      inset -1px 0 2px rgba(255, 215, 195, 0.14),
+      0 4px 16px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px) saturate(1.6) url(#liquid-refract);
+    -webkit-backdrop-filter: blur(8px) saturate(1.6);
+    transition: opacity 200ms ease;
+  }
+
+  :global(:root[data-theme='light']) .liquid-lens {
+    background:
+      radial-gradient(
+        circle at var(--lx, 50%) var(--ly, 25%),
+        rgba(255, 255, 255, 0.92),
+        rgba(255, 255, 255, 0.52) 60%,
+        rgba(240, 238, 232, 0.35) 100%
+      );
+    border-color: rgba(20, 20, 19, 0.13);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 1),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.05),
+      0 3px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .dock-item {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 180ms ease;
+  }
+
+  .dock-item:hover,
+  .dock-item:focus-visible,
+  .dock-item.active {
+    color: var(--ink);
   }
 
   .brand {
-    font-size: 14px;
-    font-weight: 700;
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 500;
     letter-spacing: -0.01em;
     color: var(--ink);
-    white-space: nowrap;
-  }
-
-  .brand:hover {
-    color: var(--accent);
+    padding: 0 14px;
   }
 
   .divider {
     width: 1px;
-    height: 13px;
+    height: 12px;
     background: var(--hair);
     flex: none;
+    margin: 0 2px;
   }
 
   .site-nav {
-    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--s2);
-    font-size: 13px;
-    color: var(--ink-3);
-  }
-
-  .site-nav a {
-    position: relative;
-    z-index: 1;
-    padding: 5px 13px;
-    white-space: nowrap;
-    transition: color 200ms ease;
-  }
-
-  .site-nav a:hover,
-  .site-nav a.active {
-    color: var(--ink);
-  }
-
-  /* 液态玻璃滑块：一层渐变 + 内高光 + 模糊，跟在指针后面 */
-  .nav-glass {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    height: 28px;
-    margin-top: -14px;
-    width: 0;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      inset 0 -6px 12px rgba(255, 255, 255, 0.04),
-      0 4px 16px rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(6px) saturate(1.4);
-    -webkit-backdrop-filter: blur(6px) saturate(1.4);
-    transition:
-      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      width 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 200ms ease;
-    pointer-events: none;
+    gap: 2px;
   }
 
   .header-actions {
     display: flex;
     align-items: center;
-    gap: var(--s4);
-    color: var(--ink-3);
+    gap: 2px;
+  }
+
+  .icon-item {
+    padding: 0 10px;
+    min-width: 32px;
   }
 
   .lang-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    font-size: 12px;
-    font-family: var(--font-mono);
-    line-height: 1;
+    font-size: 11px;
+    letter-spacing: 0.05em;
   }
 
-  .lang-btn:hover,
-  .gh:hover {
-    color: var(--ink);
-  }
-
-  .gh {
-    display: inline-flex;
-  }
-
+  .theme-btn svg,
   .gh svg {
-    width: 15px;
-    height: 15px;
+    width: 14.5px;
+    height: 14.5px;
   }
 
-  @media (max-width: 760px) {
+  .icon-moon {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .icon-sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .icon-moon {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
     .site-header {
       top: 14px;
     }
 
     .pill {
-      gap: var(--s4);
-      padding: 7px 14px;
+      gap: 2px;
+      padding: 4px 5px;
     }
 
-    .site-nav {
+    .dock-item {
+      height: 30px;
+      padding: 0 10px;
       font-size: 12px;
+    }
+
+    .brand {
+      font-size: 15px;
+      padding: 0 10px;
+    }
+
+    .icon-item {
+      padding: 0 8px;
+      min-width: 28px;
     }
 
     .divider {
       display: none;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .nav-glass {
-      transition: none;
-    }
-  }
 </style>
 
 <script>
-  const nav = document.querySelector<HTMLElement>('[data-nav]');
-  if (nav) {
-    const glass = nav.querySelector<HTMLElement>('.nav-glass');
-    const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a'));
-    const active = nav.querySelector<HTMLAnchorElement>('a.active') ?? links[0];
+  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  const lens = document.querySelector<HTMLElement>('[data-liquid-lens]');
 
-    const move = (el?: HTMLElement | null) => {
-      if (!glass || !el) return;
-      const nb = nav.getBoundingClientRect();
-      const b = el.getBoundingClientRect();
-      glass.style.width = `${b.width}px`;
-      glass.style.transform = `translateX(${b.left - nb.left}px)`;
-      glass.style.opacity = '1';
+  if (dock && lens) {
+    const items = Array.from(dock.querySelectorAll<HTMLElement>('[data-dock-item]'));
+    const restingTarget = () =>
+      dock.querySelector<HTMLElement>('.site-nav a.active') ?? items[0];
+
+    let activeEl: HTMLElement | null = restingTarget();
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 弹簧动力学状态：支持跨 LemonNK / 导航 / 明暗 / 语言 / GitHub 的水滴速度形变
+    let cx = 0;
+    let cw = 0;
+    let tx = 0;
+    let tw = 0;
+    let vx = 0;
+    let vw = 0;
+    let pulse = 0;
+    let raf = 0;
+    let initialized = false;
+
+    const measure = (el: HTMLElement | null, snap = false) => {
+      if (!el) return;
+      const db = dock.getBoundingClientRect();
+      const eb = el.getBoundingClientRect();
+      tx = eb.left - db.left;
+      tw = eb.width;
+      lens.style.opacity = '1';
+
+      if (snap || !initialized || reducedMotion) {
+        cx = tx;
+        cw = tw;
+        vx = 0;
+        vw = 0;
+        initialized = true;
+        lens.style.width = `${cw}px`;
+        lens.style.transform = `translate3d(${cx}px, 0, 0)`;
+        return;
+      }
+
+      if (!raf) {
+        raf = window.requestAnimationFrame(stepSpring);
+      }
     };
 
-    const settle = () => move(active);
+    const stepSpring = () => {
+      const stiffness = 0.24;
+      const damping = 0.72;
 
-    links.forEach((link) => {
-      link.addEventListener('mouseenter', () => move(link));
-      link.addEventListener('focus', () => move(link));
+      vx = (vx + (tx - cx) * stiffness) * damping;
+      vw = (vw + (tw - cw) * stiffness) * damping;
+      cx += vx;
+      cw += vw;
+      pulse *= 0.82;
+
+      // 速度越快，水滴沿水平方向微拉伸、垂直微收紧，呈现真实表面张力
+      const speed = Math.min(Math.abs(vx), 28);
+      const sx = 1 + speed * 0.0042 + pulse * 0.08;
+      const sy = 1 - speed * 0.0032 - pulse * 0.04;
+
+      lens.style.width = `${Math.max(0, cw)}px`;
+      lens.style.transform = `translate3d(${cx}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+
+      if (Math.abs(tx - cx) > 0.15 || Math.abs(tw - cw) > 0.15 || Math.abs(vx) > 0.15 || pulse > 0.01) {
+        raf = window.requestAnimationFrame(stepSpring);
+      } else {
+        cx = tx;
+        cw = tw;
+        lens.style.width = `${cw}px`;
+        lens.style.transform = `translate3d(${cx}px, 0, 0)`;
+        raf = 0;
+      }
+    };
+
+    items.forEach((item) => {
+      item.addEventListener('mouseenter', () => {
+        activeEl = item;
+        measure(item);
+      });
+      item.addEventListener('focus', () => {
+        activeEl = item;
+        measure(item);
+      });
+      item.addEventListener('click', () => {
+        pulse = 1;
+        // 点击 EN/中 会改变文字宽度，下一帧重新测量当前项
+        requestAnimationFrame(() => measure(activeEl));
+      });
     });
-    nav.addEventListener('mouseleave', settle);
 
-    // 字体加载、窗口缩放、中英切换都会改变链接宽度，都要重新量一次
-    window.addEventListener('resize', settle);
-    if (document.fonts) document.fonts.ready.then(settle);
-    requestAnimationFrame(settle);
+    dock.addEventListener('pointermove', (e) => {
+      const lb = lens.getBoundingClientRect();
+      if (lb.width > 0 && lb.height > 0) {
+        const lx = Math.min(Math.max(((e.clientX - lb.left) / lb.width) * 100, 0), 100);
+        const ly = Math.min(Math.max(((e.clientY - lb.top) / lb.height) * 100, 0), 100);
+        lens.style.setProperty('--lx', `${lx.toFixed(1)}%`);
+        lens.style.setProperty('--ly', `${ly.toFixed(1)}%`);
+      }
+    });
+
+    dock.addEventListener('mouseleave', () => {
+      activeEl = restingTarget();
+      measure(activeEl);
+    });
+
+    window.addEventListener('resize', () => measure(activeEl, true));
+    if (document.fonts) document.fonts.ready.then(() => measure(activeEl, true));
+    requestAnimationFrame(() => measure(activeEl, true));
   }
 </script>

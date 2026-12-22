@@ -1,6 +1,5 @@
 ---
-// PostItem.astro — 索引行：编号 / 标题 / 点线引导 / 日期
-// 参考 Lynn Fisher 的点线索引，一行一篇，没有摘要
+// PostItem.astro — 极简聚光灯索引行：编号 / 标题 / 留白 / 日期（无标签胶囊与多余框线）
 import { path } from '../utils/path';
 
 interface Props {
@@ -8,9 +7,10 @@ interface Props {
   title: string;
   pubDate: Date;
   index: number;
+  readingTime?: number;
 }
 
-const { slug, title, pubDate, index } = Astro.props;
+const { slug, title, pubDate, index, readingTime } = Astro.props;
 const no = String(index).padStart(2, '0');
 const iso = pubDate.toISOString().slice(0, 10);
 ---
@@ -19,7 +19,8 @@ const iso = pubDate.toISOString().slice(0, 10);
   <a class="row-link" href={path(`/posts/${slug}/`)}>
     <span class="no mono" aria-hidden="true">{no}</span>
     <span class="row-title">{title}</span>
-    <span class="leader" aria-hidden="true"></span>
+    <span class="row-spacer" aria-hidden="true"></span>
+    {readingTime && <span class="row-read mono" aria-hidden="true">{readingTime}m</span>}
     <time class="row-date mono" datetime={iso}>{iso.replace(/-/g, '.')}</time>
   </a>
 </li>
@@ -30,75 +31,113 @@ const iso = pubDate.toISOString().slice(0, 10);
   }
 
   .row-link {
+    position: relative;
     display: flex;
     align-items: baseline;
-    gap: var(--s5);
-    padding: var(--s5) 0;
+    gap: var(--s6);
+    padding: 20px 0;
     border-bottom: 1px solid var(--hair);
+    transition: opacity 280ms var(--ease-out);
+  }
+
+  /* 悬停时从左向右掠过的极细银丝高光底线 */
+  .row-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 460ms var(--ease-out);
   }
 
   .no {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--ink-3);
     flex: none;
+    min-width: 22px;
+    transition: color 220ms ease;
   }
 
   .row-title {
-    font-size: 19px;
+    font-family: var(--font-serif);
+    font-size: 20px;
     font-weight: 500;
-    letter-spacing: -0.005em;
-    line-height: 1.5;
-    color: var(--ink-2);
-    transition: color 180ms ease;
+    letter-spacing: -0.01em;
+    line-height: 1.45;
+    color: var(--ink);
+    transition: transform 320ms var(--ease-out);
   }
 
-  /* 点线引导：把标题和日期连起来，也让长标题不会挤到日期 */
-  .leader {
+  .row-spacer {
     flex: 1;
-    min-width: 24px;
-    border-bottom: 1px dotted var(--ink-3);
-    opacity: 0.4;
-    transform: translateY(-4px);
-    transition: opacity 180ms ease;
+    min-width: 16px;
+  }
+
+  .row-read {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    opacity: 0;
+    transform: translateX(6px);
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 240ms var(--ease-out);
   }
 
   .row-date {
     flex: none;
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--ink-3);
     white-space: nowrap;
+    transition: color 220ms ease;
+  }
+
+  .row-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .row-link:hover .no {
+    color: var(--ink);
   }
 
   .row-link:hover .row-title {
-    color: var(--accent);
+    transform: translateX(6px);
   }
 
-  .row-link:hover .leader {
-    opacity: 0.8;
+  .row-link:hover .row-read {
+    opacity: 0.75;
+    transform: translateX(0);
   }
 
   .row-link:hover .row-date {
-    color: var(--ink-2);
+    color: var(--ink);
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 720px) {
     .row-link {
       flex-wrap: wrap;
-      gap: var(--s2) var(--s4);
+      gap: 4px 14px;
+      padding: 16px 0;
     }
 
     .row-title {
       flex: 1;
       min-width: 0;
-      font-size: 17px;
+      font-size: 18px;
     }
 
-    .leader {
+    .row-spacer,
+    .row-read {
       display: none;
     }
 
     .row-date {
       flex-basis: 100%;
+      padding-left: 36px;
+      font-size: 11.5px;
     }
   }
 </style>

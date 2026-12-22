@@ -1,5 +1,5 @@
 ---
-// Layout.astro — 全站外壳：head、浮动导航、画布、页脚
+// Layout.astro — 极简全站画布与单线静默页脚（零冗余文案）
 import Header from '../components/Header.astro';
 import { site } from '../config/site';
 import { path } from '../utils/path';
@@ -9,41 +9,66 @@ import '../styles/prose.css';
 
 interface Props {
   title?: string;
+  description?: string;
   bodyClass?: string;
 }
 
-const { title = site.title, bodyClass } = Astro.props;
+const {
+  title = site.name,
+  description = site.title,
+  bodyClass,
+} = Astro.props;
+
+const pageTitle = title === site.title || title === site.name ? site.name : `${title} — ${site.name}`;
 ---
 
 <!doctype html>
-<html lang={site.lang}>
+<html lang={site.lang} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={path('/favicon.svg')} />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Noto+Serif+SC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    />
+
     <script is:inline>
       (function () {
         try {
+          var theme = localStorage.getItem('theme');
+          document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
           var lang = localStorage.getItem('lang');
-          if (lang === 'en') document.documentElement.lang = 'en';
+          if (lang === 'en') {
+            document.documentElement.lang = 'en';
+            document.documentElement.dataset.lang = 'en';
+          } else {
+            document.documentElement.dataset.lang = 'zh';
+          }
         } catch (e) {}
       })();
     </script>
   </head>
   <body class:list={{ [bodyClass]: !!bodyClass }}>
     <Header />
+
     <main class="container">
       <slot />
     </main>
-    <footer class="footer">
+
+    <footer class="footer mono">
       <span>© {new Date().getFullYear()} {site.name}</span>
       <span class="footer-links">
         <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href={site.leetcode} target="_blank" rel="noopener noreferrer">LeetCode</a>
-        <a href={path('/about/')} data-i18n="nav.about">关于</a>
       </span>
     </footer>
+
     <script>
       import '../utils/client';
     </script>
@@ -60,19 +85,24 @@ const { title = site.title, bodyClass } = Astro.props;
   .footer {
     max-width: var(--canvas);
     margin: 0 auto;
-    padding: var(--s5) var(--gutter) var(--s6);
+    padding: var(--s6) var(--gutter) var(--s7);
     border-top: 1px solid var(--hair);
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--s5);
     color: var(--ink-3);
-    font-size: 13px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
   }
 
   .footer-links {
     display: flex;
     gap: var(--s5);
+  }
+
+  .footer-links a {
+    transition: color 180ms ease;
   }
 
   .footer-links a:hover {
@@ -81,7 +111,7 @@ const { title = site.title, bodyClass } = Astro.props;
 
   @media (max-width: 760px) {
     .container {
-      padding-top: 104px;
+      padding-top: 108px;
     }
   }
 </style>

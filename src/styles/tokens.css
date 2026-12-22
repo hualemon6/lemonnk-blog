@@ -1,15 +1,17 @@
-/* tokens.css — 深色单主题。
-   概念：「深空」。首屏是一幅生成艺术，往下是克制的文章索引。 */
+/* tokens.css — 极简黑白明暗对照（Chiaroscuro）与液态水晶光学令牌
+   去油腻准则：剥离暖棕泥感与高饱和橙色渐变，回归纯粹曜石石墨、冷暖银灰、白瓷字色与液态光学折射。 */
 
 :root {
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono',
-    'Sarasa Mono SC', 'Noto Sans Mono CJK SC', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-serif: 'Newsreader', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong',
+    Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas,
+    monospace;
 
-  --canvas: 1280px;
-  --measure: 680px;
-  --gutter: 48px;
+  --canvas: 1120px;
+  --measure: 660px;
+  --gutter: clamp(22px, 5vw, 56px);
 
   --s1: 2px;
   --s2: 4px;
@@ -17,26 +19,65 @@
   --s4: 12px;
   --s5: 16px;
   --s6: 24px;
-  --s7: 32px;
-  --s8: 48px;
-  --s9: 72px;
-  --s10: 112px;
+  --s7: 36px;
+  --s8: 56px;
+  --s9: 88px;
+  --s10: 128px;
 
-  /* 底色：暖黑，不是蓝黑 */
-  --bg: #12100e;
-  --bg-2: #1b1815;
-  --panel: rgba(255, 240, 220, 0.045);
-  --ink: #f0e9dc;
-  --ink-2: #b5aa99;
-  --ink-3: #7d7365;
-  --hair: rgba(240, 233, 220, 0.12);
-  --accent: #ff8a5c;
-  --glow: 0 0 40px rgba(255, 138, 92, 0.3);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 默认暗房：纯粹石墨曜石 + 白瓷银灰，克制克冷 */
+  color-scheme: dark;
+  --bg: #09090b;
+  --bg-2: #111114;
+  --bg-3: #18181c;
+  --dock-bg: rgba(18, 18, 22, 0.52);
+  --dock-border: rgba(255, 255, 255, 0.1);
+  --panel: rgba(255, 255, 255, 0.028);
+  --panel-hover: rgba(255, 255, 255, 0.055);
+  --ink: #f4f3ef;
+  --ink-2: #a8a6a0;
+  --ink-3: #686661;
+  --ink-4: #383734;
+  --hair: rgba(255, 255, 255, 0.085);
+  --hair-strong: rgba(255, 255, 255, 0.2);
+  /* 极克制的微点缀：银白主调 + 仅在游标/圆点处出现的微弱朱砂信标 */
+  --accent: #f4f3ef;
+  --beacon: #e25d3b;
+  --grain-opacity: 0.032;
+}
+
+/* 昼光画廊：美术馆石膏白纸 + 碳素松烟墨 */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f6f2;
+  --bg-2: #efede7;
+  --bg-3: #e5e2da;
+  --dock-bg: rgba(255, 255, 255, 0.58);
+  --dock-border: rgba(20, 20, 19, 0.1);
+  --panel: rgba(20, 20, 19, 0.026);
+  --panel-hover: rgba(20, 20, 19, 0.052);
+  --ink: #141413;
+  --ink-2: #52504c;
+  --ink-3: #8c8982;
+  --ink-4: #c6c3bb;
+  --hair: rgba(20, 20, 19, 0.09);
+  --hair-strong: rgba(20, 20, 19, 0.22);
+  --accent: #141413;
+  --beacon: #c94626;
+  --grain-opacity: 0.024;
 }
 
 @media (max-width: 760px) {
   :root {
-    --gutter: 20px;
     --measure: 100%;
+    --s8: 42px;
+    --s9: 64px;
+    --s10: 96px;
   }
 }

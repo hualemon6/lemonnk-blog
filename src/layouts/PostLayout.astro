@@ -1,5 +1,5 @@
 ---
-// PostLayout.astro — 文章页：标题出血到整幅画布，正文收成窄栏
+// PostLayout.astro — 纯粹长文阅读页：留白报头 + 双栏非对称阅读 + 极简侧栏导览 + 无框上下篇
 import Layout from './Layout.astro';
 import PostMeta from '../components/PostMeta.astro';
 import { path } from '../utils/path';
@@ -33,58 +33,111 @@ const {
   prev,
   next,
 } = Astro.props;
+
 const hasDualEditions = authoringMode === 'dual';
 const toc = headings.filter((heading) => heading.depth === 2);
+const hasToc = toc.length > 1;
 ---
 
 <Layout title={title}>
-  <article>
-    <header class="post-header">
-      <p class="kicker">
-        <a href={path('/')} data-i18n="article.back">索引</a>
-        {tags.length > 0 && <span class="kicker-tags"> / {tags.join(' · ')}</span>}
-      </p>
-      <h1>{title}</h1>
-      <PostMeta pubDate={pubDate} readingTime={readingTime} tags={[]} />
-      {hasDualEditions && (
-        <div class="edition-switch" role="tablist" aria-label="Article edition">
-          <button class="edition-choice is-active" type="button" role="tab" aria-selected="true" aria-controls="edition-me" data-edition="me">ME</button>
-          <button class="edition-choice" type="button" role="tab" aria-selected="false" aria-controls="edition-ai" data-edition="ai">AI</button>
-        </div>
-      )}
+  <article class="essay">
+    <header class="post-header reveal">
+      <a href={path('/')} class="back-link mono">
+        <span aria-hidden="true">←</span>
+        <span data-i18n="article.back">主页</span>
+      </a>
+
+      <h1 class="post-title serif">{title}</h1>
+
+      <div class="meta-bar">
+        <PostMeta pubDate={pubDate} readingTime={readingTime} tags={tags} />
+
+        {hasDualEditions && (
+          <div class="edition-switch mono" role="tablist" aria-label="Article edition">
+            <button
+              class="edition-choice is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="edition-me"
+              data-edition="me"
+            >
+              ME
+            </button>
+            <button
+              class="edition-choice"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="edition-ai"
+              data-edition="ai"
+            >
+              AI
+            </button>
+          </div>
+        )}
+      </div>
     </header>
 
-    {toc.length > 1 && (
-      <nav class="toc" aria-label="本文目录">
-        <span class="toc-h" data-i18n="article.toc">本文目录</span>
-        <ol>
-          {toc.map((heading, index) => (
-            <li>
-              <a href={`#${heading.slug}`}>
-                <span class="mono toc-no">{String(index + 1).padStart(2, '0')}</span>
-                {heading.text}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    )}
-
-    <div class="post-editions">
-      <div id="edition-me" class="prose post-edition" role="tabpanel" data-edition-panel="me">
-        <slot />
-      </div>
-      {hasDualEditions && (
-        <div id="edition-ai" class="prose post-edition" role="tabpanel" data-edition-panel="ai" hidden>
-          {aiContent ? <Fragment set:html={aiContent} /> : <p class="edition-empty">The AI edition is being prepared.</p>}
-        </div>
+    <div class:list={{ 'post-body-grid': true, 'has-toc': hasToc }}>
+      {hasToc && (
+        <aside class="toc-rail reveal-d1" aria-label="目录">
+          <nav class="toc-sticky" data-toc>
+            <div class="toc-head mono">
+              <span data-i18n="article.toc">目录</span>
+              <span class="toc-pct" data-toc-pct>0%</span>
+            </div>
+            <ol class="toc-list">
+              {toc.map((heading, index) => (
+                <li>
+                  <a href={`#${heading.slug}`} data-toc-link={heading.slug}>
+                    <span class="mono toc-no">{String(index + 1).padStart(2, '0')}</span>
+                    <span class="toc-text">{heading.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </aside>
       )}
+
+      <div class="post-editions reveal-d1">
+        <div id="edition-me" class="prose post-edition" role="tabpanel" data-edition-panel="me">
+          <slot />
+        </div>
+        {hasDualEditions && (
+          <div id="edition-ai" class="prose post-edition" role="tabpanel" data-edition-panel="ai" hidden>
+            {aiContent ? (
+              <Fragment set:html={aiContent} />
+            ) : (
+              <p class="edition-empty">The AI edition is being prepared.</p>
+            )}
+          </div>
+        )}
+      </div>
     </div>
 
-    <nav class="post-nav">
-      {prev && <a href={path(`/posts/${prev.slug}/`)} class="nav-link">← {prev.title}</a>}
-      {next && <a href={path(`/posts/${next.slug}/`)} class="nav-link">{next.title} →</a>}
-    </nav>
+    {(prev || next) && (
+      <nav class="post-nav" aria-label="上下篇">
+        {prev ? (
+          <a href={path(`/posts/${prev.slug}/`)} class="nav-link nav-prev">
+            <span class="nav-dir mono">← <span data-i18n="article.prev">上一篇</span></span>
+            <span class="nav-title serif">{prev.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+
+        {next ? (
+          <a href={path(`/posts/${next.slug}/`)} class="nav-link nav-next">
+            <span class="nav-dir mono"><span data-i18n="article.next">下一篇</span> →</span>
+            <span class="nav-title serif">{next.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )}
   </article>
 
   {hasDualEditions && (
@@ -105,57 +158,127 @@ const toc = headings.filter((heading) => heading.depth === 2);
         });
         current.hidden = true;
         incoming.hidden = false;
-        window.requestAnimationFrame(() => window.scrollTo({ top: Math.min(scrollY, document.documentElement.scrollHeight - window.innerHeight) }));
+        window.requestAnimationFrame(() =>
+          window.scrollTo({ top: Math.min(scrollY, document.documentElement.scrollHeight - window.innerHeight) })
+        );
       });
+    </script>
+  )}
+
+  {hasToc && (
+    <script>
+      const tocNav = document.querySelector<HTMLElement>('[data-toc]');
+      const pctEl = document.querySelector<HTMLElement>('[data-toc-pct]');
+      const articleEl = document.querySelector<HTMLElement>('.post-editions');
+
+      if (tocNav && articleEl) {
+        const links = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+        const slugs = links.map((l) => l.dataset.tocLink || '').filter(Boolean);
+
+        const setCurrent = (slug: string) => {
+          links.forEach((link) => {
+            link.classList.toggle('is-current', link.dataset.tocLink === slug);
+          });
+        };
+
+        const updateSpy = () => {
+          const activePanel =
+            articleEl.querySelector<HTMLElement>('[data-edition-panel]:not([hidden])') ?? articleEl;
+          const headings = slugs
+            .map((slug) => activePanel.querySelector<HTMLElement>(`#${CSS.escape(slug)}`))
+            .filter((el): el is HTMLElement => !!el);
+
+          let currentSlug = slugs[0] ?? '';
+          for (const h of headings) {
+            if (h.getBoundingClientRect().top <= 148) {
+              currentSlug = h.id;
+            } else {
+              break;
+            }
+          }
+          if (currentSlug) setCurrent(currentSlug);
+
+          if (pctEl) {
+            const rect = articleEl.getBoundingClientRect();
+            const scrolled = window.innerHeight * 0.45 - rect.top;
+            const pct = Math.round(Math.min(Math.max(scrolled / Math.max(1, rect.height), 0), 1) * 100);
+            pctEl.textContent = `${pct}%`;
+          }
+        };
+
+        updateSpy();
+        window.addEventListener('scroll', updateSpy, { passive: true });
+        window.addEventListener('resize', updateSpy);
+      }
     </script>
   )}
 </Layout>
 
 <style>
+  .essay {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
   .post-header {
-    margin: var(--s8) 0 var(--s7);
+    padding-bottom: var(--s7);
+    margin-bottom: var(--s8);
+    border-bottom: 1px solid var(--hair);
   }
 
-  .kicker {
-    font-size: 13px;
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
     color: var(--ink-3);
+    letter-spacing: 0.06em;
     margin-bottom: var(--s6);
+    transition: color 180ms ease;
   }
 
-  .kicker a:hover {
-    color: var(--accent);
+  .back-link:hover {
+    color: var(--ink);
   }
 
-  h1 {
-    font-size: clamp(2rem, 6.2vw, 4.6rem);
-    font-weight: 700;
+  .post-title {
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    font-weight: 400;
     letter-spacing: -0.02em;
-    line-height: 1.08;
+    line-height: 1.18;
+    color: var(--ink);
     margin: 0 0 var(--s6);
+    max-width: 24ch;
     text-wrap: balance;
-    max-width: 22ch;
+  }
+
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
   }
 
   .edition-switch {
     display: inline-flex;
-    margin-top: var(--s5);
+    padding: 2px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--hair);
   }
 
   .edition-choice {
     background: transparent;
     border: 0;
+    border-radius: var(--radius-pill);
     color: var(--ink-3);
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.08em;
-    padding: 5px 14px;
-    transition: color 150ms ease;
-  }
-
-  .edition-choice + .edition-choice {
-    border-left: 1px solid var(--hair);
+    padding: 4px 12px;
+    transition:
+      color 180ms ease,
+      background-color 180ms ease;
   }
 
   .edition-choice.is-active {
@@ -163,66 +286,136 @@ const toc = headings.filter((heading) => heading.depth === 2);
     color: var(--bg);
   }
 
-  /* 目录横排在标题和正文之间 */
-  .toc {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--s3) var(--s5);
-    padding: var(--s5) 0;
-    margin-bottom: var(--s8);
-    border-top: 1px solid var(--hair);
-    border-bottom: 1px solid var(--hair);
-    font-size: 13px;
+  .post-body-grid {
+    display: block;
   }
 
-  .toc-h {
-    color: var(--ink-3);
+  .post-body-grid.has-toc {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) 200px;
+    justify-content: space-between;
+    gap: var(--s8);
+    align-items: start;
+  }
+
+  .toc-rail {
+    order: 2;
+    position: sticky;
+    top: 112px;
+  }
+
+  .post-editions {
+    order: 1;
+    min-width: 0;
+  }
+
+  .toc-sticky {
+    padding-left: var(--s5);
+    border-left: 1px solid var(--hair);
+  }
+
+  .toc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
     letter-spacing: 0.14em;
-    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: var(--s4);
   }
 
-  .toc ol {
+  .toc-list {
     list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s3) var(--s5);
     padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 9px;
   }
 
-  .toc a {
-    display: inline-flex;
+  .toc-list a {
+    position: relative;
+    display: flex;
     align-items: baseline;
-    gap: var(--s3);
+    gap: 9px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-3);
+    transition: color 180ms ease;
+  }
+
+  .toc-list a::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--s5) * -1 - 1px);
+    top: 0.35em;
+    width: 1.5px;
+    height: 0;
+    background: var(--ink);
+    transition: height 200ms var(--ease-out);
+  }
+
+  .toc-list a:hover {
     color: var(--ink-2);
   }
 
-  .toc a:hover {
-    color: var(--accent);
+  .toc-list a.is-current {
+    color: var(--ink);
+  }
+
+  .toc-list a.is-current::before {
+    height: 13px;
   }
 
   .toc-no {
-    font-size: 12px;
-    color: var(--ink-3);
+    font-size: 10.5px;
+    color: var(--ink-4);
+    flex: none;
   }
 
+  .toc-list a.is-current .toc-no {
+    color: var(--ink-2);
+  }
+
+  /* 无框单线上下篇导航 */
   .post-nav {
-    border-top: 1px solid var(--hair);
     display: flex;
-    font-size: 13px;
-    gap: var(--s5);
     justify-content: space-between;
+    gap: var(--s7);
     margin-top: var(--s9);
-    padding-top: var(--s5);
+    padding-top: var(--s6);
+    border-top: 1px solid var(--hair);
   }
 
   .nav-link {
-    color: var(--ink-3);
-    max-width: 45%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 46%;
   }
 
-  .nav-link:hover {
-    color: var(--accent);
+  .nav-next {
+    text-align: right;
+    align-items: flex-end;
+    margin-left: auto;
+  }
+
+  .nav-dir {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  .nav-title {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--ink-2);
+    transition: color 180ms ease;
+  }
+
+  .nav-link:hover .nav-title {
+    color: var(--ink);
   }
 
   .edition-empty {
@@ -231,9 +424,51 @@ const toc = headings.filter((heading) => heading.depth === 2);
     margin-top: var(--s6);
   }
 
-  @media (max-width: 760px) {
-    h1 {
+  @media (max-width: 980px) {
+    .post-body-grid.has-toc {
+      display: block;
+    }
+
+    .toc-rail {
+      position: static;
+      margin-bottom: var(--s7);
+    }
+
+    .toc-sticky {
+      padding: var(--s4) 0;
+      border-left: 0;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .toc-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+    }
+
+    .toc-list a::before {
+      display: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .post-title {
       max-width: 100%;
+    }
+
+    .post-nav {
+      flex-direction: column;
+      gap: var(--s5);
+    }
+
+    .nav-link {
+      max-width: 100%;
+    }
+
+    .nav-next {
+      text-align: left;
+      align-items: flex-start;
+      margin-left: 0;
     }
   }
 </style>

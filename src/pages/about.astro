@@ -1,69 +1,698 @@
 ---
+// about.astro — 「数字标本盒 · Personal Cabinet」四模块交互式档案页
+// 摒弃空洞乏味的单调极简与旧版 1/10 雷达图，融合工业设计质感与真实个人切片：
+// 1. 署名与南京实时天文钟  2.《新地球》可交互黑胶唱机  3. 枕边回响语录发生器  4. 磁力思维向量场互动玩具
 import Layout from '../layouts/Layout.astro';
-import RadarChart from '../components/RadarChart.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { getCollection } from 'astro:content';
 import about from '../data/about.json';
+import quotes from '../data/quotes.json';
+import { projects } from '../config/projects';
 import { site } from '../config/site';
+import { path } from '../utils/path';
 
 const processor = await createMarkdownProcessor();
 const { code: content } = about.content.trim() ? await processor.render(about.content) : { code: '' };
-const facts = [
-  { label: about.type, href: 'https://en.wikipedia.org/wiki/Myers%E2%80%93Briggs_Type_Indicator' },
-  { label: about.major, href: 'https://is.nju.edu.cn/' },
-  { label: `爱专 · ${about.album}`, href: 'https://music.apple.com/cn/album/%E6%96%B0%E5%9C%B0%E7%90%83/1788007687?uo=4' },
-];
+
+const publishedPosts = (await getCollection('posts')).filter((p) => !p.data.draft);
+
+const calmAvatar = path('/images/profile/home-avatar.webp');
+const surprisedAvatar = path(about.avatar || '/images/profile/avatar.webp');
+const albumUrl = 'https://music.apple.com/cn/album/%E6%96%B0%E5%9C%B0%E7%90%83/1788007687?uo=4';
+
+// 默认首屏展示加缪《重返蒂巴萨》那句经典语录，点击可流转全部 16 条
+const initialQuoteIdx = Math.max(0, quotes.findIndex((q) => q.author === '加缪'));
+const initialQuote = quotes[initialQuoteIdx] ?? quotes[0];
 ---
 
-<Layout title="LemonNK">
-  <article class="about-page">
-    <header class="about-head">
-      <p class="kicker" data-i18n="nav.about">关于</p>
-      <h1>{site.name}<span class="accent">.</span></h1>
-      <nav class="facts" aria-label="Profile links">
-        {facts.map((fact) => <a href={fact.href} target="_blank" rel="noopener noreferrer">{fact.label}</a>)}
-      </nav>
-    </header>
-    <RadarChart />
+<Layout title="关于">
+  <article class="cabinet reveal" data-cabinet>
+    <div class="bento-grid">
+      <!-- 模块 01：个人身份坐标 + 南京 UTC+8 实时时钟 -->
+      <section class="tile tile-identity" data-spotlight>
+        <div class="tile-inner">
+          <div class="id-top">
+            <div class="portrait" tabindex="0" aria-label="LemonNK（悬停切换表情）">
+              <img class="avatar-calm" src={calmAvatar} alt="LemonNK" width="84" height="84" />
+              <img class="avatar-surprised" src={surprisedAvatar} alt="" aria-hidden="true" width="84" height="84" />
+            </div>
+
+            <div class="clock-box mono">
+              <span class="clock-city">
+                <i class="live-dot" aria-hidden="true"></i>
+                <span data-i18n="about.clock.city">NANJING · UTC+8</span>
+              </span>
+              <time class="clock-time" data-nanjing-clock>--:--:--</time>
+            </div>
+          </div>
+
+          <div class="id-main">
+            <h1 class="id-name serif">
+              {site.name}<span class="dot">.</span>
+            </h1>
+            <p class="id-role" data-i18n="about.role">南京大学 · 智能科学与技术</p>
+          </div>
+
+          <div class="id-foot mono">
+            <div class="id-links">
+              <a href="https://en.wikipedia.org/wiki/Myers%E2%80%93Briggs_Type_Indicator" target="_blank" rel="noopener noreferrer" class="pill-chip">
+                {about.type}
+              </a>
+              <a href="https://is.nju.edu.cn/" target="_blank" rel="noopener noreferrer" class="pill-chip">
+                {about.major} ↗
+              </a>
+              <a href={site.github} target="_blank" rel="noopener noreferrer" class="pill-chip">
+                GitHub ↗
+              </a>
+              <a href={site.leetcode} target="_blank" rel="noopener noreferrer" class="pill-chip">
+                LeetCode ↗
+              </a>
+            </div>
+
+            <div class="id-counts">
+              <a href={path('/')} data-i18n="about.stat.posts" data-n={publishedPosts.length}>
+                {publishedPosts.length} 篇文章
+              </a>
+              <span aria-hidden="true">·</span>
+              <a href={path('/projects/')} data-i18n="about.stat.works" data-n={projects.length}>
+                {projects.length} 个项目
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块 02：《新地球》交互式黑胶留声机装置 -->
+      <section class="tile tile-vinyl" data-spotlight>
+        <div class="tile-inner vinyl-layout">
+          <div class="tile-head mono">
+            <span data-i18n="about.vinyl.kicker">ON ROTATION · 偏爱专辑</span>
+            <a href={albumUrl} target="_blank" rel="noopener noreferrer" class="album-ext" aria-label="在 Apple Music 打开专辑">
+              Apple Music ↗
+            </a>
+          </div>
+
+          <div class="turntable is-playing" data-turntable role="button" tabindex="0" aria-label="点击播放或暂停黑胶唱盘">
+            <div class="platter">
+              <div class="vinyl-disc">
+                <div class="vinyl-sheen"></div>
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-label">
+                  <span class="label-ring"></span>
+                  <span class="spindle"></span>
+                </div>
+              </div>
+              <!-- 精密唱臂 -->
+              <div class="tonearm" aria-hidden="true">
+                <span class="arm-pivot"></span>
+                <span class="arm-rod"></span>
+                <span class="arm-head"></span>
+              </div>
+            </div>
+
+            <div class="vinyl-meta">
+              <h2 class="album-title serif">{about.album}</h2>
+              <p class="album-artist mono">JJ LIN · GENESIS</p>
+
+              <!-- 16 轨光学音频波形条 -->
+              <div class="waveform" aria-hidden="true">
+                {Array.from({ length: 16 }).map((_, i) => (
+                  <span style={`--bar-delay: ${(i * 0.09).toFixed(2)}s; --bar-h: ${32 + ((i * 19) % 64)}%`}></span>
+                ))}
+              </div>
+
+              <p class="vinyl-hint mono" data-i18n="about.vinyl.hint">点击唱盘播放 / 暂停</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块 03：枕边回响 · 交互式语录流转匣（驱动自 quotes.json） -->
+      <section class="tile tile-quotes" data-spotlight>
+        <div class="tile-inner quote-layout" data-quote-box>
+          <div class="tile-head mono">
+            <span data-i18n="about.quote.kicker">ECHOES · 枕边回响</span>
+            <div class="quote-actions">
+              <span class="quote-idx" data-quote-idx>
+                {String(initialQuoteIdx + 1).padStart(2, '0')} / {String(quotes.length).padStart(2, '0')}
+              </span>
+              <button type="button" class="next-quote-btn mono" data-quote-cycle>
+                <span aria-hidden="true">↻</span>
+                <span data-i18n="about.quote.next">换一则</span>
+              </button>
+            </div>
+          </div>
+
+          <figure class="oracle-body" data-oracle-figure>
+            <blockquote class="oracle-text serif" data-oracle-text>
+              “{initialQuote.text}”
+            </blockquote>
+            <figcaption class="oracle-cite mono" data-oracle-cite>
+              {initialQuote.author || initialQuote.source
+                ? `— ${initialQuote.author ?? ''}${initialQuote.source ? ` ${initialQuote.source}` : ''}`
+                : '— 随想'}
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 模块 04：磁力思维向量场互动矩阵 -->
+      <section class="tile tile-field" data-spotlight>
+        <div class="tile-inner field-layout">
+          <div class="tile-head mono">
+            <span data-i18n="about.field.kicker">VECTOR FIELD · 探索方向</span>
+            <div class="domain-tags">
+              <span>Embodied AI</span>
+              <span>Agents</span>
+              <span>Vision</span>
+            </div>
+          </div>
+
+          <div class="field-stage">
+            <canvas class="field-canvas" data-dipole-canvas aria-label="交互式磁力向量场矩阵"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
     {content && <div class="about-content prose" set:html={content} />}
   </article>
+
+  <script is:inline define:vars={{ quotesData: quotes, startIdx: initialQuoteIdx }}>
+    window.__LEMON_QUOTES__ = { list: quotesData, start: startIdx };
+  </script>
 </Layout>
 
 <style>
-  .about-head {
-    margin: var(--s8) 0 var(--s7);
+  .cabinet {
+    max-width: 1020px;
+    margin: var(--s4) auto 0;
   }
 
-  .kicker {
-    font-size: 13px;
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .tile-identity { grid-column: span 7; }
+  .tile-vinyl { grid-column: span 5; }
+  .tile-quotes { grid-column: span 6; }
+  .tile-field { grid-column: span 6; }
+
+  /* 1px 钛金属追光折射外壳 */
+  .tile {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    border-radius: 18px;
+    padding: 1px;
+    background:
+      radial-gradient(
+        340px circle at var(--mx) var(--my),
+        var(--hair-strong),
+        var(--hair) 58%
+      );
+    overflow: hidden;
+  }
+
+  .tile-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(22px, 3vw, 30px);
+    border-radius: 17px;
+    background:
+      radial-gradient(
+        420px circle at var(--mx) var(--my),
+        var(--panel-hover),
+        transparent 68%
+      ),
+      var(--bg-2);
+  }
+
+  .tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.15em;
     color: var(--ink-3);
+    margin-bottom: var(--s5);
+  }
+
+  /* 模块 01：身份与南京实时时钟 */
+  .id-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s4);
+    margin-bottom: var(--s5);
+  }
+
+  .portrait {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--hair-strong);
+    background: #f4f1ea;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .portrait img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 260ms var(--ease-out);
+  }
+
+  .avatar-surprised {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  .portrait:hover .avatar-calm,
+  .portrait:focus-visible .avatar-calm {
+    opacity: 0;
+  }
+
+  .portrait:hover .avatar-surprised,
+  .portrait:focus-visible .avatar-surprised {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .clock-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .clock-city {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+  }
+
+  .live-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--beacon);
+    box-shadow: 0 0 8px var(--beacon);
+    animation: dot-pulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes dot-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .clock-time {
+    font-size: 14px;
+    color: var(--ink-2);
+    letter-spacing: 0.06em;
+  }
+
+  .id-name {
+    font-size: clamp(2.4rem, 4.8vw, 3.6rem);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .id-name .dot {
+    color: var(--beacon);
+  }
+
+  .id-role {
+    font-size: 14px;
+    color: var(--ink-2);
     margin-bottom: var(--s6);
   }
 
-  .about-head h1 {
-    font-size: clamp(2.6rem, 9vw, 7rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    margin: 0 0 var(--s6);
-  }
-
-  .accent {
-    color: var(--accent);
-  }
-
-  .facts {
+  .id-foot {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s3) var(--s5);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: var(--s4);
+    border-top: 1px solid var(--hair);
+    font-size: 11.5px;
   }
 
-  .facts a {
+  .id-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill-chip {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    color: var(--ink-2);
+    transition:
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .pill-chip:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .id-counts {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     color: var(--ink-3);
-    font-size: 13px;
   }
 
-  .facts a:hover {
-    color: var(--accent);
+  .id-counts a:hover {
+    color: var(--ink);
+  }
+
+  /* 模块 02：黑胶唱机装置 */
+  .album-ext {
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    transition: color 180ms ease;
+  }
+
+  .album-ext:hover {
+    color: var(--ink);
+  }
+
+  .turntable {
+    display: grid;
+    grid-template-columns: 138px minmax(0, 1fr);
+    gap: 20px;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    margin: auto 0;
+  }
+
+  .platter {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    display: grid;
+    place-items: center;
+  }
+
+  .vinyl-disc {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: #0d0d10;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    overflow: hidden;
+    animation: vinyl-spin 7.5s linear infinite;
+    animation-play-state: paused;
+  }
+
+  :global(:root[data-theme='light']) .vinyl-disc {
+    background: #1a1a1d;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  }
+
+  .turntable.is-playing .vinyl-disc {
+    animation-play-state: running;
+  }
+
+  /* 各向异性黑胶盘面光泽反射 */
+  .vinyl-sheen {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(
+      from 35deg,
+      transparent 0deg,
+      rgba(255, 255, 255, 0.14) 26deg,
+      transparent 58deg,
+      transparent 180deg,
+      rgba(255, 255, 255, 0.12) 208deg,
+      transparent 242deg
+    );
+  }
+
+  /* 微米级同心音槽纹理 */
+  .vinyl-grooves {
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 3.5px
+    );
+  }
+
+  .vinyl-label {
+    position: absolute;
+    inset: 38%;
+    border-radius: 50%;
+    background: #1f1f24;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: grid;
+    place-items: center;
+  }
+
+  .label-ring {
+    width: 66%;
+    height: 66%;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .spindle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--beacon);
+  }
+
+  /* 机械唱臂 */
+  .tonearm {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    width: 24px;
+    height: 86px;
+    transform-origin: 16px 10px;
+    transform: rotate(-6deg);
+    transition: transform 460ms var(--ease-spring);
+    pointer-events: none;
+  }
+
+  .turntable.is-playing .tonearm {
+    transform: rotate(19deg);
+  }
+
+  .arm-pivot {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg-3);
+    border: 1px solid var(--hair-strong);
+  }
+
+  .arm-rod {
+    position: absolute;
+    top: 12px;
+    right: 7px;
+    width: 1.5px;
+    height: 64px;
+    background: var(--ink-2);
+    border-radius: 2px;
+  }
+
+  .arm-head {
+    position: absolute;
+    bottom: 4px;
+    right: 4.5px;
+    width: 6.5px;
+    height: 11px;
+    border-radius: 1.5px;
+    background: var(--ink);
+    transform: rotate(14deg);
+  }
+
+  @keyframes vinyl-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .album-title {
+    font-size: 25px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .album-artist {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+
+  .waveform {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 22px;
+    margin-bottom: 10px;
+  }
+
+  .waveform span {
+    flex: 1;
+    height: 22%;
+    border-radius: 2px;
+    background: var(--ink-3);
+    transition: height 240ms ease;
+  }
+
+  .turntable.is-playing .waveform span {
+    background: var(--ink-2);
+    animation: wave-eq 1.25s ease-in-out infinite alternate;
+    animation-delay: var(--bar-delay);
+  }
+
+  @keyframes wave-eq {
+    0% { height: 18%; opacity: 0.45; }
+    100% { height: var(--bar-h); opacity: 0.95; }
+  }
+
+  .vinyl-hint {
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  /* 模块 03：枕边回响语录发生器 */
+  .quote-layout {
+    min-height: 230px;
+  }
+
+  .quote-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .next-quote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hair);
+    background: var(--panel);
+    color: var(--ink-2);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition:
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .next-quote-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .oracle-body {
+    margin: auto 0;
+    cursor: pointer;
+    transition:
+      opacity 200ms var(--ease-out),
+      filter 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+
+  .oracle-body.is-morphing {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(4px);
+  }
+
+  .oracle-text {
+    font-size: clamp(1.18rem, 2.1vw, 1.42rem);
+    font-weight: 400;
+    line-height: 1.62;
+    color: var(--ink);
+    margin-bottom: var(--s4);
+  }
+
+  .oracle-cite {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+
+  /* 模块 04：磁力思维向量场 */
+  .field-layout {
+    min-height: 230px;
+  }
+
+  .domain-tags {
+    display: inline-flex;
+    gap: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .domain-tags span {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--hair);
+    color: var(--ink-2);
+  }
+
+  .field-stage {
+    position: relative;
+    flex: 1;
+    min-height: 150px;
+    border-radius: 10px;
+    border: 1px solid var(--hair);
+    background: var(--bg);
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .field-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
   .about-content {
@@ -71,4 +700,273 @@ const facts = [
     padding-top: var(--s6);
     border-top: 1px solid var(--hair);
   }
+
+  @media (max-width: 900px) {
+    .tile-identity,
+    .tile-vinyl,
+    .tile-quotes,
+    .tile-field {
+      grid-column: span 12;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .turntable {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .waveform {
+      justify-content: center;
+    }
+
+    .domain-tags {
+      display: none;
+    }
+  }
 </style>
+
+<script>
+  // 1. 所有卡片统一 1px 钛金属追光折射
+  const tiles = Array.from(document.querySelectorAll<HTMLElement>('[data-spotlight]'));
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      tiles.forEach((tile) => {
+        const r = tile.getBoundingClientRect();
+        tile.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+        tile.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+      });
+    },
+    { passive: true }
+  );
+
+  // 2. 南京 UTC+8 实时天文钟
+  const clockEl = document.querySelector<HTMLElement>('[data-nanjing-clock]');
+  if (clockEl) {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Shanghai',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const updateClock = () => {
+      clockEl.textContent = fmt.format(new Date());
+    };
+    updateClock();
+    window.setInterval(updateClock, 1000);
+  }
+
+  // 3. 黑胶唱机播放/暂停切换
+  const turntable = document.querySelector<HTMLElement>('[data-turntable]');
+  if (turntable) {
+    const toggleSpin = () => {
+      turntable.classList.toggle('is-playing');
+    };
+    turntable.addEventListener('click', toggleSpin);
+    turntable.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleSpin();
+      }
+    });
+  }
+
+  // 4. 枕边回响 · 语录光学溶解切换
+  const quoteStore = (window as unknown as {
+    __LEMON_QUOTES__?: { list: Array<{ text: string; author?: string; source?: string }>; start: number };
+  }).__LEMON_QUOTES__;
+
+  const oracleFig = document.querySelector<HTMLElement>('[data-oracle-figure]');
+  const oracleText = document.querySelector<HTMLElement>('[data-oracle-text]');
+  const oracleCite = document.querySelector<HTMLElement>('[data-oracle-cite]');
+  const oracleIdx = document.querySelector<HTMLElement>('[data-quote-idx]');
+  const cycleBtn = document.querySelector<HTMLButtonElement>('[data-quote-cycle]');
+
+  if (quoteStore && quoteStore.list.length && oracleFig && oracleText && oracleCite && oracleIdx) {
+    let qIndex = quoteStore.start || 0;
+    let busy = false;
+    const list = quoteStore.list;
+
+    const nextQuote = () => {
+      if (busy) return;
+      busy = true;
+      oracleFig.classList.add('is-morphing');
+
+      window.setTimeout(() => {
+        qIndex = (qIndex + 1) % list.length;
+        const item = list[qIndex];
+        oracleText.textContent = `“${item.text}”`;
+        oracleCite.textContent =
+          item.author || item.source
+            ? `— ${item.author ?? ''}${item.source ? ` ${item.source}` : ''}`
+            : '— 随想';
+        oracleIdx.textContent = `${String(qIndex + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
+        oracleFig.classList.remove('is-morphing');
+        window.setTimeout(() => {
+          busy = false;
+        }, 200);
+      }, 190);
+    };
+
+    cycleBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nextQuote();
+    });
+    oracleFig.addEventListener('click', nextQuote);
+  }
+
+  // 5. 交互式磁力思维向量场矩阵 (Spring-Physics Dipole Compass Array)
+  const dipoleCanvas = document.querySelector<HTMLCanvasElement>('[data-dipole-canvas]');
+  if (dipoleCanvas) {
+    const ctx = dipoleCanvas.getContext('2d');
+    if (ctx) {
+      let w = 1;
+      let h = 1;
+      let cols = 15;
+      let rows = 5;
+      let phase = 0;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ptr = { x: -999, y: -999, active: false };
+
+      interface Needle {
+        angle: number;
+        vel: number;
+      }
+
+      let needles: Needle[] = [];
+
+      const initGrid = () => {
+        const r = dipoleCanvas.getBoundingClientRect();
+        w = Math.max(1, Math.floor(r.width));
+        h = Math.max(1, Math.floor(r.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dipoleCanvas.width = w * dpr;
+        dipoleCanvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cols = Math.max(10, Math.floor(w / 26));
+        rows = Math.max(4, Math.floor(h / 26));
+        needles = Array.from({ length: cols * rows }, (_, i) => ({
+          angle: (i % cols) * 0.15,
+          vel: 0,
+        }));
+      };
+
+      dipoleCanvas.addEventListener(
+        'pointermove',
+        (e) => {
+          const r = dipoleCanvas.getBoundingClientRect();
+          ptr.x = e.clientX - r.left;
+          ptr.y = e.clientY - r.top;
+          ptr.active = true;
+        },
+        { passive: true }
+      );
+
+      dipoleCanvas.addEventListener('pointerleave', () => {
+        ptr.active = false;
+      });
+
+      // 点击触发磁极脉冲激波
+      dipoleCanvas.addEventListener('click', (e) => {
+        const r = dipoleCanvas.getBoundingClientRect();
+        const cx = e.clientX - r.left;
+        const cy = e.clientY - r.top;
+        const cellW = w / (cols + 1);
+        const cellH = h / (rows + 1);
+        for (let ry = 0; ry < rows; ry++) {
+          for (let rx = 0; rx < cols; rx++) {
+            const nx = cellW * (rx + 1);
+            const ny = cellH * (ry + 1);
+            const d = Math.hypot(nx - cx, ny - cy);
+            const n = needles[ry * cols + rx];
+            if (n) {
+              n.vel += Math.max(0, 1 - d / 240) * 0.85;
+            }
+          }
+        }
+      });
+
+      const shortestDelta = (from: number, to: number) => {
+        let diff = ((to - from + Math.PI) % (Math.PI * 2)) - Math.PI;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+        return diff;
+      };
+
+      const renderField = () => {
+        ctx.clearRect(0, 0, w, h);
+        const light = document.documentElement.dataset.theme === 'light';
+        const cellW = w / (cols + 1);
+        const cellH = h / (rows + 1);
+        const len = Math.min(cellW, cellH) * 0.36;
+
+        ctx.lineCap = 'round';
+
+        for (let ry = 0; ry < rows; ry++) {
+          for (let rx = 0; rx < cols; rx++) {
+            const idx = ry * cols + rx;
+            const n = needles[idx];
+            if (!n) continue;
+
+            const nx = cellW * (rx + 1);
+            const ny = cellH * (ry + 1);
+
+            let target = Math.sin(rx * 0.32 + phase) * 0.65 + Math.cos(ry * 0.45 - phase * 0.8) * 0.45;
+            let proximity = 0;
+
+            if (ptr.active) {
+              const dx = ptr.x - nx;
+              const dy = ptr.y - ny;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 180) {
+                proximity = 1 - dist / 180;
+                const aim = Math.atan2(dy, dx);
+                target = n.angle + shortestDelta(n.angle, aim) * (0.35 + proximity * 0.65);
+              }
+            }
+
+            const delta = shortestDelta(n.angle, target);
+            n.vel = (n.vel + delta * 0.16) * 0.78;
+            n.angle += n.vel;
+
+            const alpha = 0.22 + proximity * 0.68;
+            ctx.strokeStyle = light
+              ? `rgba(20, 20, 19, ${alpha.toFixed(3)})`
+              : `rgba(244, 243, 239, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1 + proximity * 0.65;
+
+            const dx = Math.cos(n.angle) * len;
+            const dy = Math.sin(n.angle) * len;
+
+            ctx.beginPath();
+            ctx.moveTo(nx - dx, ny - dy);
+            ctx.lineTo(nx + dx, ny + dy);
+            ctx.stroke();
+
+            if (proximity > 0.52) {
+              ctx.fillStyle = light ? '#c94626' : '#e25d3b';
+              ctx.beginPath();
+              ctx.arc(nx + dx, ny + dy, 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        if (!reduced) {
+          phase += 0.018;
+          window.requestAnimationFrame(renderField);
+        }
+      };
+
+      window.addEventListener('resize', initGrid);
+      window.addEventListener('themechange', () => {
+        if (reduced) renderField();
+      });
+      initGrid();
+      renderField();
+    }
+  }
+</script>
